@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Microsoft 365 sign-off report for Contoso Example Ltd, 20 December 2026</title>
+<style>
+/*
+  Shared styles for the reports (decisions 0002 and 0016). One self-contained
+  HTML file: no web fonts, images or scripts are loaded from anywhere.
+
+  The look follows the assessor's brand: a dark cover in deep green-black
+  with jade, spirit-cyan and gold accents and a four-colour divider, then
+  light pages that read and print cleanly. Display type is Cinzel and
+  text is Crimson Pro when they're installed on the machine that opens or
+  prints the report; otherwise the stacks fall back to Palatino and Georgia.
+
+  Every status also has a text label: colour is never the only signal
+  (report spec 3.6). Each --*-fg colour has at least 4.5:1 contrast with its
+  --*-bg, and tests/engine/ReportBuilder.Tests.ps1 checks every pair.
+  --accent comes from config/branding.json, set after this file.
+*/
+:root {
+  --accent: #0B6B52;
+  --text: #12201A;
+  --muted: #4A5D55;
+  --bg: #FFFFFF;
+  --panel: #EEF4F1;
+  --rule: #D3DED8;
+  --void: #0A1410;
+  --jade: #1FC99A;
+  --jade-light: #8EEFD8;
+  --spirit: #5AF0D8;
+  --gold: #E8B84B;
+  --earth: #8A6040;
+  --fire: #D4562A;
+  --cover-fg: #E8F0EC; --cover-bg: #0A1410;
+  --coversub-fg: #9DBFB0; --coversub-bg: #0A1410;
+  --coverlabel-fg: #5AF0D8; --coverlabel-bg: #0A1410;
+  --critical-fg: #7A1F0B; --critical-bg: #FCE8E1; --critical-border: #D4562A;
+  --high-fg: #6B4700; --high-bg: #FDF1D3; --high-border: #E8B84B;
+  --medium-fg: #5A3D22; --medium-bg: #F3E9DE; --medium-border: #8A6040;
+  --low-fg: #0B5A45; --low-bg: #DDF5EC; --low-border: #1FC99A;
+  --unknown-fg: #3D4C57; --unknown-bg: #E6ECF0; --unknown-border: #7D93A3;
+  --ready-fg: #0B5A45; --ready-bg: #DDF5EC; --ready-border: #1FC99A;
+  --display: "Cinzel", "Perpetua Titling MT", "Trajan Pro", "Palatino Linotype", Palatino, Georgia, serif;
+  --serif: "Crimson Pro", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body { background: var(--bg); }
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+/* Cover: the brand's dark hero */
+.cover {
+  position: relative;
+  overflow: hidden;
+  color: var(--cover-fg);
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(31, 201, 154, 0.18), transparent 55%),
+    radial-gradient(ellipse at 95% 100%, rgba(232, 184, 75, 0.13), transparent 50%),
+    var(--cover-bg);
+  border-bottom: 1px solid rgba(90, 240, 216, 0.28);
+}
+.cover-inner { position: relative; max-width: 880px; margin: 0 auto; padding: 52px 28px 40px; }
+.cover .logo { display: block; max-height: 64px; max-width: 240px; margin-bottom: 18px; }
+.cover a { color: var(--spirit); }
+.brand {
+  margin: 0 0 34px; font-family: var(--display); font-weight: 700; font-size: 0.82rem;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--jade-light);
+}
+.eyebrow {
+  margin: 0 0 12px; font-family: var(--display); font-size: 0.72rem;
+  letter-spacing: 0.3em; text-transform: uppercase; color: var(--coverlabel-fg);
+}
+.cover h1 {
+  margin: 0 0 10px; font-family: var(--display); font-weight: 900; font-size: 2.7rem;
+  line-height: 1.08; letter-spacing: -0.01em; color: var(--cover-fg);
+  text-shadow: 0 0 44px rgba(90, 240, 216, 0.16);
+}
+.cover h1 span { color: var(--jade-light); }
+.client { margin: 0; font-size: 1.4rem; font-style: italic; color: var(--cover-fg); }
+.cover .facts { margin: 0 0 18px; }
+.cover .facts dt { color: var(--coversub-fg); }
+.cover .facts dd { color: var(--cover-fg); }
+.limitation { margin: 0; font-size: 0.95rem; color: var(--coversub-fg); }
+
+/* The four-colour divider */
+.divider { display: flex; align-items: center; gap: 8px; margin: 26px 0; }
+.divider .line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(90, 240, 216, 0.4), transparent); }
+.divider .pip { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+.pip.gold { background: var(--gold); }
+.pip.jade { background: var(--jade); }
+.pip.earth { background: var(--earth); }
+.pip.fire { background: var(--fire); }
+
+/* Pages */
+.page { max-width: 880px; margin: 0 auto; padding: 0 28px 56px; }
+section { margin-top: 60px; }
+.section-label {
+  margin: 0 0 2px; font-family: var(--display); font-weight: 700; font-size: 0.78rem;
+  letter-spacing: 0.3em; color: var(--accent);
+}
+h1, h2, h3, h4 { line-height: 1.25; }
+h2 {
+  position: relative; margin: 0 0 20px; padding-bottom: 10px;
+  font-family: var(--display); font-weight: 700; font-size: 1.8rem; color: var(--text);
+  border-bottom: 1px solid var(--rule);
+}
+h2::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 80px; height: 2px; background: var(--accent); }
+h3 { margin: 1.7em 0 0.5em; font-weight: 600; font-size: 1.32rem; }
+h4 { margin: 1.3em 0 0.4em; font-weight: 600; font-size: 1.12rem; }
+p, ul, ol, dl, table { margin: 0 0 1em; }
+ul, ol { padding-left: 1.4em; }
+li + li { margin-top: 0.3em; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.3em 1.4em; }
+.facts dt {
+  padding-top: 0.3em; font-family: var(--display); font-weight: 700; font-size: 0.72rem;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent);
+}
+.facts dd { margin: 0; }
+
+nav.contents { margin: 34px 0 0; padding: 16px 24px; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; }
+nav.contents h2 {
+  margin: 0 0 6px; padding: 0; border: 0; font-size: 0.78rem;
+  letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent);
+}
+nav.contents h2::after { display: none; }
+nav.contents ol { margin: 0; columns: 2; }
+
+.note { color: var(--muted); font-size: 0.95rem; }
+.panel { background: var(--panel); padding: 12px 16px; margin: 0 0 1em; }
+.callout {
+  margin: 0 0 1.2em; padding: 12px 20px; border: 1px solid var(--critical-border);
+  border-left-width: 5px; border-radius: 4px; background: var(--critical-bg); color: var(--critical-fg);
+}
+.callout h4 {
+  margin: 0.3em 0 0.4em; font-family: var(--display); font-weight: 700; font-size: 0.85rem;
+  letter-spacing: 0.14em; text-transform: uppercase;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 0.97rem; }
+caption {
+  padding-bottom: 8px; text-align: left; font-family: var(--display); font-weight: 700;
+  font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent);
+}
+th, td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+thead th {
+  font-family: var(--display); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--accent); background: var(--panel);
+}
+tbody th { font-weight: 600; }
+td p, td ul { margin: 0 0 0.3em; }
+td > :last-child { margin-bottom: 0; }
+
+.badge {
+  display: inline-block; padding: 0.12em 0.6em; border: 1px solid; border-radius: 3px;
+  font-family: var(--display); font-weight: 700; font-size: 0.72rem; line-height: 1.5;
+  letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; vertical-align: 0.15em;
+}
+.badge.critical, .badge.not-ready { color: var(--critical-fg); background: var(--critical-bg); border-color: var(--critical-border); }
+.badge.high, .badge.needs-device-evidence { color: var(--high-fg); background: var(--high-bg); border-color: var(--high-border); }
+.badge.medium { color: var(--medium-fg); background: var(--medium-bg); border-color: var(--medium-border); }
+.badge.low { color: var(--low-fg); background: var(--low-bg); border-color: var(--low-border); }
+.badge.unknown { color: var(--unknown-fg); background: var(--unknown-bg); border-color: var(--unknown-border); }
+.badge.ready, .badge.ready-with-points, .badge.pass { color: var(--ready-fg); background: var(--ready-bg); border-color: var(--ready-border); }
+
+.counts { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.counts li {
+  margin: 0; padding: 14px 8px 12px; text-align: center; background: var(--bg);
+  border: 1px solid var(--rule); border-top: 4px solid; border-radius: 4px;
+  font-family: var(--display); font-weight: 700; font-size: 0.72rem;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+}
+.counts .n { display: block; margin-bottom: 4px; font-size: 2.2rem; font-weight: 900; line-height: 1.1; letter-spacing: 0; }
+.counts .critical { border-top-color: var(--critical-border); }
+.counts .critical .n { color: var(--critical-fg); }
+.counts .high { border-top-color: var(--high-border); }
+.counts .high .n { color: var(--high-fg); }
+.counts .medium { border-top-color: var(--medium-border); }
+.counts .medium .n { color: var(--medium-fg); }
+.counts .low { border-top-color: var(--low-border); }
+.counts .low .n { color: var(--low-fg); }
+.counts .unknown { border-top-color: var(--unknown-border); }
+.counts .unknown .n { color: var(--unknown-fg); }
+
+.fix {
+  margin: 0 0 18px; padding: 4px 22px 12px; background: var(--bg);
+  border: 1px solid var(--rule); border-left: 5px solid var(--accent); border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(10, 20, 16, 0.07);
+}
+.fix.critical { border-left-color: var(--critical-border); }
+.fix.high { border-left-color: var(--high-border); }
+.fix.medium { border-left-color: var(--medium-border); }
+.fix.low { border-left-color: var(--low-border); }
+.fix.unknown { border-left-color: var(--unknown-border); }
+.fix h3, .fix h4 { margin-top: 0.9em; }
+.fix .coverage { font-weight: 600; }
+.fix dl {
+  display: grid; grid-template-columns: max-content 1fr; gap: 0.35em 1.2em;
+  margin-top: 0.8em; padding-top: 0.9em; border-top: 1px dashed var(--rule);
+}
+.fix dt {
+  padding-top: 0.3em; font-family: var(--display); font-weight: 700; font-size: 0.72rem;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);
+}
+.fix dd { margin: 0; }
+.fix dd ul { margin: 0; }
+
+/* Implementation pack */
+.rule-id {
+  margin-left: 0.4em; font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-size: 0.78rem; font-weight: 400; color: var(--muted); white-space: nowrap;
+}
+.checklist { list-style: none; padding-left: 0; }
+.checklist li { position: relative; padding-left: 1.9em; }
+.checklist li::before {
+  content: ""; position: absolute; left: 0; top: 0.3em; width: 1em; height: 1em;
+  border: 1.5px solid var(--accent); border-radius: 2px;
+}
+h5 {
+  margin: 1.1em 0 0.4em; font-family: var(--display); font-weight: 700; font-size: 0.8rem;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+}
+.message { margin: 0 0 0.6em; padding: 12px 18px; background: var(--panel); border-left: 4px solid var(--accent); font-style: italic; }
+.found { margin-bottom: 0.6em; }
+.steps li { padding-left: 0.2em; }
+
+footer { margin-top: 60px; padding-top: 28px; border-top: 1px solid var(--rule); text-align: center; color: var(--muted); font-size: 0.92rem; }
+footer .orb {
+  display: block; width: 26px; height: 26px; margin: 0 auto 10px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--jade-light), var(--jade), #011F14);
+  box-shadow: 0 0 14px rgba(31, 201, 154, 0.35);
+}
+footer .footer-brand {
+  margin: 0 0 6px; font-family: var(--display); font-weight: 700; font-size: 0.85rem;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+}
+
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .cover-inner { padding: 40px 16px 32px; }
+  .cover h1 { font-size: 1.9rem; }
+  .page { padding: 0 16px 40px; }
+  .counts { grid-template-columns: repeat(2, 1fr); }
+  .facts, .fix dl { grid-template-columns: 1fr; }
+  .facts dd, .fix dd { margin-bottom: 0.4em; }
+  nav.contents ol { columns: 1; }
+}
+
+@page { size: A4; margin: 16mm 15mm; }
+@media print {
+  body { font-size: 11pt; }
+  .cover { border-radius: 6px; border: 0; }
+  .cover-inner { max-width: none; padding: 30px 30px 24px; }
+  .page { max-width: none; padding: 0; }
+  nav.contents { display: none; }
+  section { margin-top: 30px; }
+  .new-page { break-before: page; }
+  .fix, .callout, .panel, tr, li, .counts { break-inside: avoid; }
+  h2, h3, h4, h5, .section-label, caption { break-after: avoid; }
+  .fix.item { break-inside: auto; }
+  .fix h3, .fix h4, .fix h5 { break-after: avoid; }
+  a { color: inherit; text-decoration: none; }
+  .fix { box-shadow: none; }
+  .cover, .badge, .counts li, .callout, .fix, thead th, .divider, footer .orb {
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+}
+
+:root { --accent: #0B6B52; }
+</style>
+</head>
+<body>
+<div role="note" style="margin:0;padding:10px 16px;background:#FFF4D6;color:#3D2E00;border-bottom:1px solid #C9A94A;font:600 15px/1.5 Georgia,serif;text-align:center">Example sign-off report, with a simulated second assessment, built from synthetic data for a fictional company (Contoso Example Ltd). It contains no real client data.</div>
+
+<header class="cover">
+<div class="cover-inner">
+
+<p class="brand">Your business name</p>
+<p class="eyebrow">Proof of the work</p>
+<h1>Microsoft 365 <span>sign-off report</span></h1>
+<p class="client">Contoso Example Ltd</p>
+<div class="divider" aria-hidden="true"><span class="line"></span><span class="pip gold"></span><span class="pip jade"></span><span class="pip earth"></span><span class="pip fire"></span><span class="line"></span></div>
+<dl class="facts">
+<dt>First assessment</dt><dd>29 November 2026</dd>
+<dt>Second assessment</dt><dd>20 December 2026</dd>
+<dt>Microsoft 365 domain</dt><dd>contoso.example</dd>
+<dt>Prepared by</dt><dd>Your business name</dd>
+</dl>
+<p class="limitation">Compares two read-only snapshots of Microsoft 365 settings. Not a guarantee against breach, and not a Cyber Essentials certificate or assessment.</p>
+</div>
+</header>
+
+<div class="page">
+
+<nav class="contents" aria-labelledby="contents-h">
+<h2 id="contents-h">Contents</h2>
+<ol>
+<li><a href="#summary">Summary</a></li>
+<li><a href="#changed">What changed</a></li>
+<li><a href="#still-to-do">Still to do</a></li>
+<li><a href="#unchanged">Unchanged</a></li>
+<li><a href="#about">About this comparison</a></li>
+</ol>
+</nav>
+
+<main>
+
+<section id="summary" aria-labelledby="summary-h">
+<p class="section-label" aria-hidden="true">01</p>
+<h2 id="summary-h">Summary</h2>
+<p>Of the 6 issues found in the first assessment, 4 are now fixed. There are 2 issues still to fix. You&#39;ve confirmed 1 setting yourself that Microsoft 365 can&#39;t show.</p>
+
+<h3>What we found, before and after</h3>
+<table><thead><tr><th scope="col">Priority</th><th scope="col">First assessment</th><th scope="col">Second assessment</th></tr></thead><tbody><tr><th scope="row"><span class="badge critical">Critical</span></th><td>1</td><td>0</td></tr><tr><th scope="row"><span class="badge high">High</span></th><td>2</td><td>1</td></tr><tr><th scope="row"><span class="badge medium">Medium</span></th><td>2</td><td>1</td></tr><tr><th scope="row"><span class="badge low">Low</span></th><td>1</td><td>0</td></tr><tr><th scope="row"><span class="badge unknown">Unknown</span></th><td>5</td><td>5</td></tr><tr><th scope="row"><span class="badge pass">Passed</span></th><td>7</td><td>11</td></tr></tbody></table>
+
+<h3>Cyber Essentials readiness</h3>
+<table><thead><tr><th scope="col">Theme</th><th scope="col">First assessment</th><th scope="col">Second assessment</th></tr></thead><tbody><tr><th scope="row">Firewalls</th><td><span class="badge needs-device-evidence">Needs device evidence</span></td><td><span class="badge needs-device-evidence">Needs device evidence</span></td></tr><tr><th scope="row">Secure configuration</th><td><span class="badge not-ready">Not ready</span></td><td><span class="badge needs-device-evidence">Needs device evidence</span></td></tr><tr><th scope="row">Security update management</th><td><span class="badge needs-device-evidence">Needs device evidence</span></td><td><span class="badge needs-device-evidence">Needs device evidence</span></td></tr><tr><th scope="row">User access control</th><td><span class="badge not-ready">Not ready</span></td><td><span class="badge not-ready">Not ready</span></td></tr><tr><th scope="row">Malware protection</th><td><span class="badge needs-device-evidence">Needs device evidence</span></td><td><span class="badge needs-device-evidence">Needs device evidence</span></td></tr></tbody></table><p class="note">This isn&#39;t a Cyber Essentials assessment or certificate: only IASME certification bodies can certify.</p>
+</section>
+
+<section id="changed" class="new-page" aria-labelledby="changed-h">
+<p class="section-label" aria-hidden="true">02</p>
+<h2 id="changed-h">What changed</h2>
+<h3>Fixed</h3><p class="note">Failed or partly in place in the first assessment, and passes now.</p><table><thead><tr><th scope="col">Finding</th><th scope="col">First assessment</th><th scope="col">Second assessment</th></tr></thead><tbody><tr><th scope="row"><span class="badge ready">Fixed</span> Every user has MFA set up</th><td>Partly in place (Staff accounts without MFA set up: 1 of 3)</td><td>Passed (Staff accounts without MFA set up: 0 of 3)</td></tr><tr><th scope="row"><span class="badge ready">Fixed</span> Admin accounts are kept separate from everyday accounts</th><td>Partly in place (Admin accounts with a mailbox licence: 1 of 3)</td><td>Passed (Admin accounts with a mailbox licence: 0 of 3)</td></tr><tr><th scope="row"><span class="badge ready">Fixed</span> Staff can&#39;t give unvetted apps access to company data</th><td>Partly in place</td><td>Passed</td></tr><tr><th scope="row"><span class="badge ready">Fixed</span> Guest access and guest invitations are restricted</th><td>Failed</td><td>Passed</td></tr></tbody></table><h3>Confirmed by you</h3><p class="note">Microsoft 365 can&#39;t show it, and you confirmed it for the second assessment.</p><table><thead><tr><th scope="col">Finding</th><th scope="col">First assessment</th><th scope="col">Second assessment</th></tr></thead><tbody><tr><th scope="row"><span class="badge ready-with-points">Confirmed by you</span> Only current partners have admin access, with only the roles they need</th><td>Unknown</td><td>Unknown. Confirmed by Sam Example, Director on 20 December 2026: Settings &gt; Partner relationships in the Microsoft 365 admin centre lists no partners.</td></tr></tbody></table>
+</section>
+
+<section id="still-to-do" aria-labelledby="still-to-do-h">
+<p class="section-label" aria-hidden="true">03</p>
+<h2 id="still-to-do-h">Still to do</h2>
+<h3>Still open</h3><p class="note">Failed or partly in place both times.</p><table><thead><tr><th scope="col">Finding</th><th scope="col">First assessment</th><th scope="col">Second assessment</th></tr></thead><tbody><tr><th scope="row"><span class="badge high">Still open</span> Two emergency (break-glass) accounts are set up correctly</th><td>Failed (Break-glass accounts not set up correctly: 1 of 2)</td><td>Failed (Break-glass accounts not set up correctly: 1 of 2)</td></tr><tr><th scope="row"><span class="badge high">Still open</span> Admin accounts are cloud-only, not synced from on-premises</th><td>Partly in place (Admin accounts synced from on-premises: 1 of 3)</td><td>Partly in place (Admin accounts synced from on-premises: 1 of 3)</td></tr></tbody></table><h3>Still unknown</h3><p class="note">Couldn&#39;t be checked either time.</p><table><thead><tr><th scope="col">Finding</th><th scope="col">First assessment</th><th scope="col">Second assessment</th></tr></thead><tbody><tr><th scope="row"><span class="badge unknown">Still unknown</span> Antivirus real-time protection is set by policy on managed devices</th><td>Unknown</td><td>Unknown</td></tr><tr><th scope="row"><span class="badge unknown">Still unknown</span> The unified audit log is on</th><td>Unknown</td><td>Unknown</td></tr><tr><th scope="row"><span class="badge unknown">Still unknown</span> No enabled accounts left unused for 90 days</th><td>Unknown</td><td>Unknown</td></tr><tr><th scope="row"><span class="badge unknown">Still unknown</span> Passwords aren&#39;t forced to expire</th><td>Unknown</td><td>Unknown</td></tr></tbody></table>
+</section>
+
+<section id="unchanged" aria-labelledby="unchanged-h">
+<p class="section-label" aria-hidden="true">04</p>
+<h2 id="unchanged-h">Unchanged</h2>
+<h3>Still in place</h3><p class="note">Passed both times.</p><table><thead><tr><th scope="col">Finding</th><th scope="col">First assessment</th><th scope="col">Second assessment</th></tr></thead><tbody><tr><th scope="row"><span class="badge pass">Still in place</span> No guest account holds an admin role</th><td>Passed (Admin accounts that are guests: 0 of 3)</td><td>Passed (Admin accounts that are guests: 0 of 3)</td></tr><tr><th scope="row"><span class="badge pass">Still in place</span> Between two and four Global Administrators</th><td>Passed</td><td>Passed</td></tr><tr><th scope="row"><span class="badge pass">Still in place</span> Old sign-in methods that skip MFA are blocked</th><td>Passed</td><td>Passed</td></tr><tr><th scope="row"><span class="badge pass">Still in place</span> MFA is required for every admin account</th><td>Passed</td><td>Passed</td></tr><tr><th scope="row"><span class="badge pass">Still in place</span> MFA is required for everyone</th><td>Passed (Staff accounts not required to use MFA: 0 of 3)</td><td>Passed (Staff accounts not required to use MFA: 0 of 3)</td></tr><tr><th scope="row"><span class="badge pass">Still in place</span> Password guessing is blocked, by MFA or account lockout</th><td>Passed (Accounts without MFA set up and required: 1 of 3)</td><td>Passed (Accounts without MFA set up and required: 0 of 3)</td></tr><tr><th scope="row"><span class="badge pass">Still in place</span> Passwords meet a minimum length and are checked against a deny list</th><td>Passed (Accounts without MFA set up and required: 1 of 3)</td><td>Passed (Accounts without MFA set up and required: 0 of 3)</td></tr></tbody></table>
+</section>
+
+<section id="about" class="new-page" aria-labelledby="about-h">
+<p class="section-label" aria-hidden="true">05</p>
+<h2 id="about-h">About this comparison</h2>
+<p>Both assessments were read-only snapshots, each saved in its own evidence folder: the second didn&#39;t change the first. This report compares the results of the same checks in each. Microsoft Secure Score isn&#39;t used to prove a fix, because it can take a week or more to update.</p>
+<table><thead><tr><th scope="col">Assessment</th><th scope="col">Run ID</th><th scope="col">Rules version</th><th scope="col">Evidence manifest SHA-256</th></tr></thead><tbody><tr><th scope="row">First, 29 November 2026</th><td>run-20261129T140000Z</td><td>0.13.0</td><td>adcc54364243f88a8df5b928385be85979df7b6287cef60f5b53d0d70c17d2e5</td></tr><tr><th scope="row">Second, 20 December 2026</th><td>run-20261220T100000Z</td><td>0.13.0</td><td>ec64650bb63f1682f13e3541d6da79c52fd85e9c9aa5c16988f09e3d4e5661f4</td></tr></tbody></table><h3>How each finding&#39;s status is worked out</h3><table><thead><tr><th scope="col">Status</th><th scope="col">Meaning</th></tr></thead><tbody><tr><th scope="row"><span class="badge ready">Fixed</span></th><td>Failed or partly in place in the first assessment, and passes now.</td></tr><tr><th scope="row"><span class="badge ready-with-points">Confirmed by you</span></th><td>Microsoft 365 can&#39;t show it, and you confirmed it for the second assessment.</td></tr><tr><th scope="row"><span class="badge unknown">Now checkable</span></th><td>Couldn&#39;t be checked the first time, and has a result now.</td></tr><tr><th scope="row"><span class="badge not-ready">Regressed</span></th><td>Passed in the first assessment, and fails or is partly in place now.</td></tr><tr><th scope="row"><span class="badge not-ready">Newly found</span></th><td>A check added since the first assessment, which fails or is partly in place.</td></tr><tr><th scope="row"><span class="badge high">Still open</span></th><td>Failed or partly in place both times.</td></tr><tr><th scope="row"><span class="badge unknown">Couldn&#39;t recheck</span></th><td>Had a result the first time, but couldn&#39;t be checked now, so a fix can&#39;t be proven yet.</td></tr><tr><th scope="row"><span class="badge unknown">Still unknown</span></th><td>Couldn&#39;t be checked either time.</td></tr><tr><th scope="row"><span class="badge pass">Still in place</span></th><td>Passed both times.</td></tr><tr><th scope="row"><span class="badge low">New check</span></th><td>A check added since the first assessment, which passes or couldn&#39;t be checked.</td></tr><tr><th scope="row"><span class="badge unknown">No longer checked</span></th><td>A check that has since been removed.</td></tr></tbody></table>
+</section>
+
+</main>
+
+<footer>
+<span class="orb" aria-hidden="true"></span>
+<p class="footer-brand">Your business name</p>
+<p>Sign-off report prepared by Your business name for Contoso Example Ltd. Confidential. This report isn&#39;t a Cyber Essentials certificate or assessment: only IASME certification bodies can certify.</p>
+</footer>
+
+</div>
+</body>
+</html>

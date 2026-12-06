@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Microsoft 365 implementation pack for Contoso Example Ltd, 29 November 2026</title>
+<style>
+/*
+  Shared styles for the reports (decisions 0002 and 0016). One self-contained
+  HTML file: no web fonts, images or scripts are loaded from anywhere.
+
+  The look follows the assessor's brand: a dark cover in deep green-black
+  with jade, spirit-cyan and gold accents and a four-colour divider, then
+  light pages that read and print cleanly. Display type is Cinzel and
+  text is Crimson Pro when they're installed on the machine that opens or
+  prints the report; otherwise the stacks fall back to Palatino and Georgia.
+
+  Every status also has a text label: colour is never the only signal
+  (report spec 3.6). Each --*-fg colour has at least 4.5:1 contrast with its
+  --*-bg, and tests/engine/ReportBuilder.Tests.ps1 checks every pair.
+  --accent comes from config/branding.json, set after this file.
+*/
+:root {
+  --accent: #0B6B52;
+  --text: #12201A;
+  --muted: #4A5D55;
+  --bg: #FFFFFF;
+  --panel: #EEF4F1;
+  --rule: #D3DED8;
+  --void: #0A1410;
+  --jade: #1FC99A;
+  --jade-light: #8EEFD8;
+  --spirit: #5AF0D8;
+  --gold: #E8B84B;
+  --earth: #8A6040;
+  --fire: #D4562A;
+  --cover-fg: #E8F0EC; --cover-bg: #0A1410;
+  --coversub-fg: #9DBFB0; --coversub-bg: #0A1410;
+  --coverlabel-fg: #5AF0D8; --coverlabel-bg: #0A1410;
+  --critical-fg: #7A1F0B; --critical-bg: #FCE8E1; --critical-border: #D4562A;
+  --high-fg: #6B4700; --high-bg: #FDF1D3; --high-border: #E8B84B;
+  --medium-fg: #5A3D22; --medium-bg: #F3E9DE; --medium-border: #8A6040;
+  --low-fg: #0B5A45; --low-bg: #DDF5EC; --low-border: #1FC99A;
+  --unknown-fg: #3D4C57; --unknown-bg: #E6ECF0; --unknown-border: #7D93A3;
+  --ready-fg: #0B5A45; --ready-bg: #DDF5EC; --ready-border: #1FC99A;
+  --display: "Cinzel", "Perpetua Titling MT", "Trajan Pro", "Palatino Linotype", Palatino, Georgia, serif;
+  --serif: "Crimson Pro", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body { background: var(--bg); }
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+/* Cover: the brand's dark hero */
+.cover {
+  position: relative;
+  overflow: hidden;
+  color: var(--cover-fg);
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(31, 201, 154, 0.18), transparent 55%),
+    radial-gradient(ellipse at 95% 100%, rgba(232, 184, 75, 0.13), transparent 50%),
+    var(--cover-bg);
+  border-bottom: 1px solid rgba(90, 240, 216, 0.28);
+}
+.cover-inner { position: relative; max-width: 880px; margin: 0 auto; padding: 52px 28px 40px; }
+.cover .logo { display: block; max-height: 64px; max-width: 240px; margin-bottom: 18px; }
+.cover a { color: var(--spirit); }
+.brand {
+  margin: 0 0 34px; font-family: var(--display); font-weight: 700; font-size: 0.82rem;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--jade-light);
+}
+.eyebrow {
+  margin: 0 0 12px; font-family: var(--display); font-size: 0.72rem;
+  letter-spacing: 0.3em; text-transform: uppercase; color: var(--coverlabel-fg);
+}
+.cover h1 {
+  margin: 0 0 10px; font-family: var(--display); font-weight: 900; font-size: 2.7rem;
+  line-height: 1.08; letter-spacing: -0.01em; color: var(--cover-fg);
+  text-shadow: 0 0 44px rgba(90, 240, 216, 0.16);
+}
+.cover h1 span { color: var(--jade-light); }
+.client { margin: 0; font-size: 1.4rem; font-style: italic; color: var(--cover-fg); }
+.cover .facts { margin: 0 0 18px; }
+.cover .facts dt { color: var(--coversub-fg); }
+.cover .facts dd { color: var(--cover-fg); }
+.limitation { margin: 0; font-size: 0.95rem; color: var(--coversub-fg); }
+
+/* The four-colour divider */
+.divider { display: flex; align-items: center; gap: 8px; margin: 26px 0; }
+.divider .line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(90, 240, 216, 0.4), transparent); }
+.divider .pip { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+.pip.gold { background: var(--gold); }
+.pip.jade { background: var(--jade); }
+.pip.earth { background: var(--earth); }
+.pip.fire { background: var(--fire); }
+
+/* Pages */
+.page { max-width: 880px; margin: 0 auto; padding: 0 28px 56px; }
+section { margin-top: 60px; }
+.section-label {
+  margin: 0 0 2px; font-family: var(--display); font-weight: 700; font-size: 0.78rem;
+  letter-spacing: 0.3em; color: var(--accent);
+}
+h1, h2, h3, h4 { line-height: 1.25; }
+h2 {
+  position: relative; margin: 0 0 20px; padding-bottom: 10px;
+  font-family: var(--display); font-weight: 700; font-size: 1.8rem; color: var(--text);
+  border-bottom: 1px solid var(--rule);
+}
+h2::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 80px; height: 2px; background: var(--accent); }
+h3 { margin: 1.7em 0 0.5em; font-weight: 600; font-size: 1.32rem; }
+h4 { margin: 1.3em 0 0.4em; font-weight: 600; font-size: 1.12rem; }
+p, ul, ol, dl, table { margin: 0 0 1em; }
+ul, ol { padding-left: 1.4em; }
+li + li { margin-top: 0.3em; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.3em 1.4em; }
+.facts dt {
+  padding-top: 0.3em; font-family: var(--display); font-weight: 700; font-size: 0.72rem;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent);
+}
+.facts dd { margin: 0; }
+
+nav.contents { margin: 34px 0 0; padding: 16px 24px; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; }
+nav.contents h2 {
+  margin: 0 0 6px; padding: 0; border: 0; font-size: 0.78rem;
+  letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent);
+}
+nav.contents h2::after { display: none; }
+nav.contents ol { margin: 0; columns: 2; }
+
+.note { color: var(--muted); font-size: 0.95rem; }
+.panel { background: var(--panel); padding: 12px 16px; margin: 0 0 1em; }
+.callout {
+  margin: 0 0 1.2em; padding: 12px 20px; border: 1px solid var(--critical-border);
+  border-left-width: 5px; border-radius: 4px; background: var(--critical-bg); color: var(--critical-fg);
+}
+.callout h4 {
+  margin: 0.3em 0 0.4em; font-family: var(--display); font-weight: 700; font-size: 0.85rem;
+  letter-spacing: 0.14em; text-transform: uppercase;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 0.97rem; }
+caption {
+  padding-bottom: 8px; text-align: left; font-family: var(--display); font-weight: 700;
+  font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent);
+}
+th, td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+thead th {
+  font-family: var(--display); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--accent); background: var(--panel);
+}
+tbody th { font-weight: 600; }
+td p, td ul { margin: 0 0 0.3em; }
+td > :last-child { margin-bottom: 0; }
+
+.badge {
+  display: inline-block; padding: 0.12em 0.6em; border: 1px solid; border-radius: 3px;
+  font-family: var(--display); font-weight: 700; font-size: 0.72rem; line-height: 1.5;
+  letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; vertical-align: 0.15em;
+}
+.badge.critical, .badge.not-ready { color: var(--critical-fg); background: var(--critical-bg); border-color: var(--critical-border); }
+.badge.high, .badge.needs-device-evidence { color: var(--high-fg); background: var(--high-bg); border-color: var(--high-border); }
+.badge.medium { color: var(--medium-fg); background: var(--medium-bg); border-color: var(--medium-border); }
+.badge.low { color: var(--low-fg); background: var(--low-bg); border-color: var(--low-border); }
+.badge.unknown { color: var(--unknown-fg); background: var(--unknown-bg); border-color: var(--unknown-border); }
+.badge.ready, .badge.ready-with-points, .badge.pass { color: var(--ready-fg); background: var(--ready-bg); border-color: var(--ready-border); }
+
+.counts { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.counts li {
+  margin: 0; padding: 14px 8px 12px; text-align: center; background: var(--bg);
+  border: 1px solid var(--rule); border-top: 4px solid; border-radius: 4px;
+  font-family: var(--display); font-weight: 700; font-size: 0.72rem;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+}
+.counts .n { display: block; margin-bottom: 4px; font-size: 2.2rem; font-weight: 900; line-height: 1.1; letter-spacing: 0; }
+.counts .critical { border-top-color: var(--critical-border); }
+.counts .critical .n { color: var(--critical-fg); }
+.counts .high { border-top-color: var(--high-border); }
+.counts .high .n { color: var(--high-fg); }
+.counts .medium { border-top-color: var(--medium-border); }
+.counts .medium .n { color: var(--medium-fg); }
+.counts .low { border-top-color: var(--low-border); }
+.counts .low .n { color: var(--low-fg); }
+.counts .unknown { border-top-color: var(--unknown-border); }
+.counts .unknown .n { color: var(--unknown-fg); }
+
+.fix {
+  margin: 0 0 18px; padding: 4px 22px 12px; background: var(--bg);
+  border: 1px solid var(--rule); border-left: 5px solid var(--accent); border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(10, 20, 16, 0.07);
+}
+.fix.critical { border-left-color: var(--critical-border); }
+.fix.high { border-left-color: var(--high-border); }
+.fix.medium { border-left-color: var(--medium-border); }
+.fix.low { border-left-color: var(--low-border); }
+.fix.unknown { border-left-color: var(--unknown-border); }
+.fix h3, .fix h4 { margin-top: 0.9em; }
+.fix .coverage { font-weight: 600; }
+.fix dl {
+  display: grid; grid-template-columns: max-content 1fr; gap: 0.35em 1.2em;
+  margin-top: 0.8em; padding-top: 0.9em; border-top: 1px dashed var(--rule);
+}
+.fix dt {
+  padding-top: 0.3em; font-family: var(--display); font-weight: 700; font-size: 0.72rem;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);
+}
+.fix dd { margin: 0; }
+.fix dd ul { margin: 0; }
+
+/* Implementation pack */
+.rule-id {
+  margin-left: 0.4em; font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-size: 0.78rem; font-weight: 400; color: var(--muted); white-space: nowrap;
+}
+.checklist { list-style: none; padding-left: 0; }
+.checklist li { position: relative; padding-left: 1.9em; }
+.checklist li::before {
+  content: ""; position: absolute; left: 0; top: 0.3em; width: 1em; height: 1em;
+  border: 1.5px solid var(--accent); border-radius: 2px;
+}
+h5 {
+  margin: 1.1em 0 0.4em; font-family: var(--display); font-weight: 700; font-size: 0.8rem;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+}
+.message { margin: 0 0 0.6em; padding: 12px 18px; background: var(--panel); border-left: 4px solid var(--accent); font-style: italic; }
+.found { margin-bottom: 0.6em; }
+.steps li { padding-left: 0.2em; }
+
+footer { margin-top: 60px; padding-top: 28px; border-top: 1px solid var(--rule); text-align: center; color: var(--muted); font-size: 0.92rem; }
+footer .orb {
+  display: block; width: 26px; height: 26px; margin: 0 auto 10px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--jade-light), var(--jade), #011F14);
+  box-shadow: 0 0 14px rgba(31, 201, 154, 0.35);
+}
+footer .footer-brand {
+  margin: 0 0 6px; font-family: var(--display); font-weight: 700; font-size: 0.85rem;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+}
+
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .cover-inner { padding: 40px 16px 32px; }
+  .cover h1 { font-size: 1.9rem; }
+  .page { padding: 0 16px 40px; }
+  .counts { grid-template-columns: repeat(2, 1fr); }
+  .facts, .fix dl { grid-template-columns: 1fr; }
+  .facts dd, .fix dd { margin-bottom: 0.4em; }
+  nav.contents ol { columns: 1; }
+}
+
+@page { size: A4; margin: 16mm 15mm; }
+@media print {
+  body { font-size: 11pt; }
+  .cover { border-radius: 6px; border: 0; }
+  .cover-inner { max-width: none; padding: 30px 30px 24px; }
+  .page { max-width: none; padding: 0; }
+  nav.contents { display: none; }
+  section { margin-top: 30px; }
+  .new-page { break-before: page; }
+  .fix, .callout, .panel, tr, li, .counts { break-inside: avoid; }
+  h2, h3, h4, h5, .section-label, caption { break-after: avoid; }
+  .fix.item { break-inside: auto; }
+  .fix h3, .fix h4, .fix h5 { break-after: avoid; }
+  a { color: inherit; text-decoration: none; }
+  .fix { box-shadow: none; }
+  .cover, .badge, .counts li, .callout, .fix, thead th, .divider, footer .orb {
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+}
+
+:root { --accent: #0B6B52; }
+</style>
+</head>
+<body>
+<div role="note" style="margin:0;padding:10px 16px;background:#FFF4D6;color:#3D2E00;border-bottom:1px solid #C9A94A;font:600 15px/1.5 Georgia,serif;text-align:center">Example implementation pack, built from synthetic data for a fictional company (Contoso Example Ltd). It contains no real client data.</div>
+
+<header class="cover">
+<div class="cover-inner">
+
+<p class="brand">Your business name</p>
+<p class="eyebrow">For the person making the changes</p>
+<h1>Microsoft 365 <span>implementation pack</span></h1>
+<p class="client">Contoso Example Ltd</p>
+<div class="divider" aria-hidden="true"><span class="line"></span><span class="pip gold"></span><span class="pip jade"></span><span class="pip earth"></span><span class="pip fire"></span><span class="line"></span></div>
+<dl class="facts">
+<dt>Assessed on</dt><dd>29 November 2026</dd>
+<dt>Microsoft 365 domain</dt><dd>contoso.example</dd>
+<dt>Licence</dt><dd>Microsoft 365 Business Standard</dd>
+<dt>Prepared by</dt><dd>Your business name</dd>
+</dl>
+<p class="limitation">Contains personal data: the names of accounts that need changes. Share it only with the person the client has approved, by encrypted link or password-protected file, and delete every copy once the work is signed off.</p>
+</div>
+</header>
+
+<div class="page">
+
+<nav class="contents" aria-labelledby="contents-h">
+<h2 id="contents-h">Contents</h2>
+<ol>
+<li><a href="#before">Before you start</a></li>
+<li><a href="#now">Now</a></li>
+<li><a href="#next">Next</a></li>
+<li><a href="#later">Later</a></li>
+<li><a href="#checks">Checks to make</a></li>
+<li><a href="#licences-review">Licences to review</a></li>
+<li><a href="#proving">Proving the work</a></li>
+</ol>
+</nav>
+
+<main>
+
+<section id="before" aria-labelledby="before-h">
+<p class="section-label" aria-hidden="true">01</p>
+<h2 id="before-h">Before you start</h2>
+<div class="callout">
+<h4>Contains personal data</h4>
+<p>This pack names the accounts that need changes. Share it only with the person Contoso Example Ltd has approved, by encrypted link or password-protected file. Delete every copy, including your own, once the work is signed off.</p>
+</div>
+
+<h3>Licences</h3>
+<p><strong>Microsoft 365 Business Standard</strong>. Business Standard has no Conditional Access and no Intune: MFA comes from Security Defaults. Fixes that need Business Premium can&#39;t be done until the client upgrades, and are marked.</p><ul><li>Exchange Online (Plan 1): 1 of 2 assigned</li><li>Microsoft 365 Business Standard: 4 of 10 assigned</li></ul>
+
+<h3>Secure Score actions not achievable on this licence</h3>
+<p>Microsoft counts these actions in its maximum, but the client&#39;s licence can&#39;t do them: 25 points in all. They&#39;re for the licence decision, not this work.</p><table><caption>Not achievable on this licence</caption><thead><tr><th scope="col">Action</th><th scope="col">Points</th><th scope="col">Needs</th></tr></thead><tbody><tr><th scope="row">Ensure Safe Links policies are enabled for email <span class="rule-id">mdo_safelinksforemail</span></th><td>9</td><td>Safe Links, Defender for Office 365 Plan 1, in Business Premium</td></tr><tr><th scope="row">Ensure that mailbox intelligence is enabled <span class="rule-id">mdo_enablemailboxintelligence</span></th><td>8</td><td>Mailbox intelligence, Defender for Office 365 Plan 1, in Business Premium</td></tr><tr><th scope="row">Turn on sign-in risk policy <span class="rule-id">SigninRiskPolicy</span></th><td>7</td><td>Microsoft Entra ID P2, in the Microsoft Defender Suite add-on for Business Premium<br><span class="note">With Security Defaults on, Microsoft suggests marking this action Resolved through alternative mitigation, which earns its points.</span></td></tr><tr><th scope="row">Ensure the customer lockbox feature is enabled <span class="rule-id">CustomerLockBoxEnabled</span></th><td>1</td><td>Customer Lockbox, in Microsoft 365 E5 or the Microsoft Purview Suite</td></tr></tbody></table><p class="note">Each action&#39;s licence was checked against Microsoft&#39;s documentation on 1 December 2026. To compare with Microsoft&#39;s own view, open Secure Score in the Microsoft Defender portal, select Include next to the score, and choose Current license score.</p>
+
+<h3>Change control</h3>
+<p>Whoever makes these changes is responsible for change control in Contoso Example Ltd&#39;s Microsoft 365: agreeing when each change happens, recording it, and being able to undo it. This pack gives the steps; it doesn&#39;t replace that.</p>
+
+<h3>Change-safety checklist</h3>
+<p>Complete this before you make any change.</p>
+<ul class="checklist">
+<li>A named contact at Contoso Example Ltd can approve changes and reach staff, and you&#39;ve agreed a time for changes that affect staff.</li>
+<li>You&#39;re using a named admin account with the least role each change needs, never a shared one.</li>
+<li>The unified audit log is on, so every change is recorded.</li>
+<li>You note the current value of each setting before you change it. This pack&#39;s &ldquo;What was found&rdquo; records the values on the assessment date.</li>
+<li><strong>Legacy dependencies:</strong> you&#39;ve listed the devices and apps that send mail or sign in without modern authentication, such as scan-to-email printers, line-of-business apps and service accounts, and agreed a replacement for each before legacy authentication or SMTP AUTH is blocked. A replacement could be an SMTP relay through a connector, or Microsoft&#39;s High Volume Email.</li>
+<li>Shared, room and resource mailboxes have sign-in blocked, rather than being set up for MFA.</li>
+<li>Every break-glass account is listed in the client&#39;s client.json (breakGlassAccounts), so the next assessment checks them under their own rule. Add any account you create during the work.</li>
+</ul>
+
+<h4>Business Standard <span class="badge pass">This client</span></h4>
+<p class="note">Security Defaults, no Conditional Access.</p>
+<ul class="checklist">
+<li>Run an MFA registration campaign before you turn on Security Defaults.</li>
+<li>At least two admins have MFA set up.</li>
+<li>Break-glass accounts (at least two) can&#39;t be left out of Security Defaults. Turn on Passkey (FIDO2) in the Authentication methods policy (no extra licence needed), register a FIDO2 key for each account, and store the keys and credentials securely.</li>
+<li>Before you rely on that, test a sign-in to check that Security Defaults accepts the passkey without forcing Microsoft Authenticator registration. If it doesn&#39;t, record this and stop. Never register Authenticator on a personal phone for a break-glass account.</li>
+<li>There&#39;s no report-only mode, so trial it by getting staff registered first.</li>
+</ul>
+
+<h4>Business Premium</h4>
+<p class="note">Conditional Access, from Entra ID P1.</p>
+<ul class="checklist">
+<li>Create at least two break-glass accounts, register each for phishing-resistant MFA (a FIDO2 key), and leave them out of Conditional Access.</li>
+<li>Build the policies in report-only mode, and review their effect on sign-ins for at least 7 days.</li>
+<li>Then turn off Security Defaults and turn on the Conditional Access policies in the same change window, so MFA is never off.</li>
+</ul>
+</section>
+
+<section id="now" class="new-page" aria-labelledby="now-h">
+<p class="section-label" aria-hidden="true">02</p>
+<h2 id="now-h">Now</h2>
+<p>Critical fixes, with the work each one needs first, whatever that work&#39;s own priority.</p>
+<article class="fix item critical" id="item-UAC-MFA-REGISTERED"><h3><span class="badge critical">Critical</span> Every user has MFA set up <span class="rule-id">UAC-MFA-REGISTERED</span></h3><dl><dt>Effort</dt><dd>Small: over an hour, up to half a day</dd><dt>Effect on staff</dt><dd>Low impact. Each person without MFA spends about five minutes setting up Microsoft Authenticator on their phone.</dd><dt>Licence</dt><dd>Business Standard or Business Premium.</dd><dt>Secure Score</dt><dd>Up to 3 more points, from Ensure all users can complete multifactor authentication (MFARegistrationV2).</dd></dl><h4>What was found</h4><p class="coverage">Staff accounts without MFA set up: 1 of 3</p><table><caption>Accounts to change</caption><thead><tr><th scope="col">Account</th><th scope="col">What&#39;s wrong</th></tr></thead><tbody><tr><th scope="row">reception@contoso.example</th><td>MfaRegistered is &#39;False&#39;</td></tr></tbody></table><p class="note">How it was rated: MfaRegistered: 2 of 3 in scope compliant</p><h4>Before you start</h4><p><strong>Check first:</strong></p><ul><li>Accounts that aren&#39;t used by one person, such as shared mailboxes or old service accounts, should have sign-in blocked instead of MFA set up.</li><li>Agree another method first for anyone who can&#39;t use a phone app, such as a passkey on a security key.</li></ul><h4>Steps</h4><ol class="steps"><li>Note the accounts listed under What was found.</li><li>For any account that isn&#39;t used by one person, such as a shared mailbox, block sign-in instead: in the Microsoft 365 admin centre (https://admin.cloud.microsoft), go to Users &gt; Active users, select the account, select Block sign-in, select Block this user from signing in, and select Save changes.</li><li>Send everyone else on the list the message below.</li><li>Check progress in the Microsoft Entra admin centre (https://entra.microsoft.com), signed in as at least an Authentication Administrator: browse to Entra ID &gt; Users, choose the user, and select Authentication methods. A method such as Microsoft Authenticator should be listed.</li><li>Follow up with anyone still missing a method after a week.</li></ol><p class="note"><a href="https://learn.microsoft.com/en-us/entra/identity/authentication/howto-mfa-userdevicesettings">Microsoft Learn</a>. Steps checked on 30 November 2026. Where they differ from Microsoft Learn, follow Microsoft Learn.</p><h4>Message for staff</h4><blockquote class="message">Please set up a second sign-in method for your Microsoft 365 account by [date]. Go to https://mysignins.microsoft.com/security-info, sign in, and add Microsoft Authenticator as a sign-in method. It takes about five minutes, and you&#39;ll need your phone. If you can&#39;t use an app on your phone, contact [contact] for another option.</blockquote><p class="note">Fill in the parts in square brackets before you send it.</p><h4>If you need to undo it</h4><p>Nothing to undo: setting up a method doesn&#39;t change how anyone signs in until MFA is required. To remove a method, open the user&#39;s Authentication methods in the Entra admin centre and delete it. To undo a blocked sign-in, select the account in Users &gt; Active users, select Block sign-in, and clear Block this user from signing in.</p><h4>How to prove it worked</h4><p>Run the assessment again: this check should pass.</p></article>
+</section>
+
+<section id="next" class="new-page" aria-labelledby="next-h">
+<p class="section-label" aria-hidden="true">03</p>
+<h2 id="next-h">Next</h2>
+<p>High-priority fixes, with the work each one needs first.</p>
+<article class="fix item high" id="item-UAC-ADMIN-SEPARATE"><h3><span class="badge high">High</span> Admin accounts are kept separate from everyday accounts <span class="rule-id">UAC-ADMIN-SEPARATE</span></h3><dl><dt>Effort</dt><dd>Small: over an hour, up to half a day</dd><dt>Effect on staff</dt><dd>Low impact. Each admin uses a second account, with no mailbox, for admin work only.</dd><dt>Licence</dt><dd>Business Standard or Business Premium.</dd></dl><h4>What was found</h4><p class="coverage">Admin accounts with a mailbox licence: 1 of 3</p><table><caption>Accounts to change</caption><thead><tr><th scope="col">Account</th><th scope="col">What&#39;s wrong</th></tr></thead><tbody><tr><th scope="row">alex@contoso.example</th><td>NoExchangeLicence is &#39;False&#39;</td></tr></tbody></table><p class="note">How it was rated: NoExchangeLicence: 2 of 3 in scope compliant</p><h4>Before you start</h4><p><strong>Check first:</strong></p><ul><li>Anything that relies on the everyday account being an admin, such as a supplier&#39;s integration or a task run under that account, needs moving to the admin account first.</li><li>Give the new admin account its roles before taking them off the everyday account, so you&#39;re never left without a Global Administrator.</li></ul><h4>Steps</h4><ol class="steps"><li>Sign in to the Microsoft Entra admin centre (https://entra.microsoft.com) as at least a User Administrator. Adding roles also needs a Privileged Role Administrator.</li><li>For each person listed under What was found, browse to Entra ID &gt; Users and select New user &gt; Create new user.</li><li>Give the account a name that shows it&#39;s for admin work, such as adm.firstname, and select the onmicrosoft.com domain from the menu after the @ symbol. Don&#39;t give it a licence.</li><li>On the Assignments tab, select Add role, add the admin roles the person holds now (listed under What was found), and select Review + create.</li><li>Have the person sign in with the new account and set up MFA at https://mysignins.microsoft.com/security-info.</li><li>Once the new account works, take the admin roles off the everyday account: in the Microsoft 365 admin centre (https://admin.cloud.microsoft), go to Users &gt; Active users, select the everyday account, select Manage roles under Roles, select the access it should keep (no admin roles), and select Save changes.</li></ol><p class="note"><a href="https://learn.microsoft.com/en-us/entra/fundamentals/how-to-create-delete-users">Microsoft Learn</a>. Steps checked on 30 November 2026. Where they differ from Microsoft Learn, follow Microsoft Learn.</p><h4>Message for staff</h4><blockquote class="message">From [date] you&#39;ll have a separate account for admin work: [admin account]. Use it only in the Microsoft 365 and Entra admin centres, and keep using your normal account for email, Teams and the web. Both accounts use MFA.</blockquote><p class="note">Fill in the parts in square brackets before you send it.</p><h4>If you need to undo it</h4><p>Give the everyday account its previous admin roles again (listed under What was found) through Users &gt; Active users &gt; Manage roles, and delete the new admin account if it&#39;s no longer needed.</p><h4>How to prove it worked</h4><p>Run the assessment again: this check should pass.</p></article>
+<article class="fix item high" id="item-UAC-BREAKGLASS"><h3><span class="badge high">High</span> Two emergency (break-glass) accounts are set up correctly <span class="rule-id">UAC-BREAKGLASS</span></h3><dl><dt>Effort</dt><dd>Small: over an hour, up to half a day</dd><dt>Effect on staff</dt><dd>No change for staff.</dd><dt>Licence</dt><dd>Business Standard or Business Premium.</dd></dl><h4>What was found</h4><p class="coverage">Break-glass accounts not set up correctly: 1 of 2</p><ul class="found"><li>BreakGlassFound: 1</li></ul><table><caption>Accounts to change</caption><thead><tr><th scope="col">Account</th><th scope="col">What&#39;s wrong</th></tr></thead><tbody><tr><th scope="row">breakglass2@contoso.onmicrosoft.com</th><td>Exists is &#39;False&#39;</td></tr></tbody></table><p class="note">How it was rated: BreakGlassFound is 1; expected at least 2; Exists + AccountEnabled + CloudOnly + OnMicrosoftDomain + GlobalAdminPermanent + HasPasskey + NoLicence: 1 of 2 in scope compliant</p><h4>Before you start</h4><p><strong>Check first:</strong></p><ul><li>Opting in to passkey profiles in the Passkey (FIDO2) policy can&#39;t be undone (Microsoft Learn).</li><li>Registering a passkey needs a recent MFA sign-in (Microsoft Learn), so plan how each new account signs in the first time.</li><li>The keys are the only way into these accounts: losing them, or their PINs, loses the emergency access.</li></ul><h4>Steps</h4><h5>Business Standard <span class="badge pass">This client</span></h5><ol class="steps"><li>Get a FIDO2 security key for each break-glass account, and ideally a spare for each.</li><li>Sign in to the Microsoft Entra admin centre (https://entra.microsoft.com) as at least an Authentication Policy Administrator. Browse to Entra ID &gt; Security &gt; Authentication methods &gt; Policies and select Passkey (FIDO2). Follow the banner to opt in to passkey profiles (this can&#39;t be undone), make sure the method is enabled, and set Allow self-service set up to Yes.</li><li>Browse to Entra ID &gt; Users and select New user &gt; Create new user. Create two accounts with names that don&#39;t belong to a person, such as bg01 and bg02, on the onmicrosoft.com domain (select it from the menu after the @ symbol). Don&#39;t give them a licence. On the Assignments tab, add Global Administrator, and select Review + create. This needs at least a User Administrator and a Privileged Role Administrator.</li><li>For each account, sign in at https://mysignins.microsoft.com/security-info and register its security key as a passkey.</li><li>Security Defaults can&#39;t leave these accounts out. Sign out, then sign in as each account using only its passkey, to check Security Defaults accepts it without asking for Microsoft Authenticator. If it insists on Authenticator, record that and stop: never register Authenticator on a personal phone for a break-glass account.</li><li>Store the keys and the account details securely and separately, such as in a safe, and record who can get to them.</li><li>Send the two account names to your assessor, who adds them to your assessment settings (breakGlassAccounts) so the next assessment checks them.</li><li>Test that both accounts can sign in at least every 90 days.</li></ol><h5>Business Premium</h5><ol class="steps"><li>Get a FIDO2 security key for each break-glass account, and ideally a spare for each.</li><li>Sign in to the Microsoft Entra admin centre (https://entra.microsoft.com) as at least an Authentication Policy Administrator. Browse to Entra ID &gt; Security &gt; Authentication methods &gt; Policies and select Passkey (FIDO2). Follow the banner to opt in to passkey profiles (this can&#39;t be undone), make sure the method is enabled, and set Allow self-service set up to Yes.</li><li>Browse to Entra ID &gt; Users and select New user &gt; Create new user. Create two accounts with names that don&#39;t belong to a person, such as bg01 and bg02, on the onmicrosoft.com domain (select it from the menu after the @ symbol). Don&#39;t give them a licence. On the Assignments tab, add Global Administrator, and select Review + create. This needs at least a User Administrator and a Privileged Role Administrator.</li><li>For each account, sign in at https://mysignins.microsoft.com/security-info and register its security key as a passkey.</li><li>Leave both accounts out of every Conditional Access policy that blocks or restricts sign-in: in Entra ID &gt; Conditional Access &gt; Policies, open each policy and add them under Exclude &gt; Users and groups.</li><li>Store the keys and the account details securely and separately, such as in a safe, and record who can get to them.</li><li>Send the two account names to your assessor, who adds them to your assessment settings (breakGlassAccounts) so the next assessment checks them.</li><li>Test that both accounts can sign in at least every 90 days.</li></ol><p class="note"><a href="https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access">Microsoft Learn</a>. Steps checked on 30 November 2026. Where they differ from Microsoft Learn, follow Microsoft Learn.</p><h4>If you need to undo it</h4><p>Delete a break-glass account in Entra ID &gt; Users (select it, then Delete user); it can be restored for 30 days. The passkey profiles opt-in can&#39;t be undone.</p><h4>How to prove it worked</h4><p>Run the assessment again: this check should pass.</p></article>
+</section>
+
+<section id="later" class="new-page" aria-labelledby="later-h">
+<p class="section-label" aria-hidden="true">04</p>
+<h2 id="later-h">Later</h2>
+<p>Medium and low-priority fixes.</p>
+<article class="fix item medium" id="item-SCF-APP-CONSENT"><h3><span class="badge medium">Medium</span> Staff can&#39;t give unvetted apps access to company data <span class="rule-id">SCF-APP-CONSENT</span></h3><dl><dt>Effort</dt><dd>Quick: up to an hour</dd><dt>Effect on staff</dt><dd>Low impact. Staff ask for approval for a new app instead of approving it themselves.</dd><dt>Licence</dt><dd>Business Standard or Business Premium.</dd><dt>Secure Score</dt><dd>Up to 4 more points, from Do not allow users to grant consent to unreliable applications (IntegratedApps).</dd></dl><h4>What was found</h4><ul class="found"><li>UserConsent: MicrosoftManaged</li></ul><p class="note">How it was rated: Authorization-Policy.csv UserConsent is &#39;MicrosoftManaged&#39;; a full pass is Off or VerifiedPublishersLowImpact</p><h4>Before you start</h4><p><strong>Check first:</strong></p><ul><li>Apps people already use keep the access they were given. Only new approvals change.</li><li>Turn on the admin consent workflow at the same time, so staff can ask for an app instead of being stuck.</li></ul><h4>Steps</h4><ol class="steps"><li>Sign in to the Microsoft Entra admin centre (https://entra.microsoft.com) as a Global Administrator.</li><li>Browse to Entra ID &gt; Enterprise apps &gt; Consent and permissions &gt; User consent settings.</li><li>Under User consent for applications, select Allow user consent for apps from verified publishers, for selected permissions, or Do not allow user consent, and select Save.</li><li>If you chose verified publishers, browse to Permission classifications in the same Consent and permissions section, and classify as low impact the permissions apps need for basic sign-in: openid, profile, email and offline_access.</li><li>Browse to Entra ID &gt; Enterprise apps &gt; Consent and permissions &gt; Admin consent settings. Set Users can request admin consent to apps they are unable to consent to to Yes, choose who can review admin consent requests, and select Save. It can take up to an hour to start working.</li></ol><p class="note"><a href="https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/configure-user-consent">Microsoft Learn</a>. Steps checked on 30 November 2026. Where they differ from Microsoft Learn, follow Microsoft Learn.</p><h4>Message for staff</h4><blockquote class="message">From [date], if a new app asks for access to your Microsoft 365 account and you can&#39;t approve it yourself, use the option to request approval. We&#39;ll check the app and get back to you.</blockquote><p class="note">Fill in the parts in square brackets before you send it.</p><h4>If you need to undo it</h4><p>In User consent settings, select the option shown under What was found, and select Save.</p><h4>How to prove it worked</h4><p>Run the assessment again: this check should pass.</p></article>
+<article class="fix item medium" id="item-UAC-ADMIN-CLOUDONLY"><h3><span class="badge medium">Medium</span> Admin accounts are cloud-only, not synced from on-premises <span class="rule-id">UAC-ADMIN-CLOUDONLY</span></h3><dl><dt>Effort</dt><dd>Small: over an hour, up to half a day</dd><dt>Effect on staff</dt><dd>Low impact. Each affected admin uses a new cloud-only account for admin work.</dd><dt>Licence</dt><dd>Business Standard or Business Premium.</dd></dl><h4>What was found</h4><p class="coverage">Admin accounts synced from on-premises: 1 of 3</p><table><caption>Accounts to change</caption><thead><tr><th scope="col">Account</th><th scope="col">What&#39;s wrong</th></tr></thead><tbody><tr><th scope="row">helpdesk@contoso.example</th><td>OnPremisesSynced is &#39;True&#39;</td></tr></tbody></table><p class="note">How it was rated: OnPremisesSynced: 2 of 3 in scope compliant</p><h4>Before you start</h4><p><strong>Check first:</strong></p><ul><li>Give the new cloud-only account its roles before taking them off the synced account, so you&#39;re never left without a Global Administrator.</li></ul><h4>Steps</h4><ol class="steps"><li>Sign in to the Microsoft Entra admin centre (https://entra.microsoft.com) as at least a User Administrator. Adding roles also needs a Privileged Role Administrator.</li><li>For each synced admin listed under What was found, browse to Entra ID &gt; Users and select New user &gt; Create new user. Accounts created here are cloud-only.</li><li>Give the account a name that shows it&#39;s for admin work, such as adm.firstname, and select the onmicrosoft.com domain from the menu after the @ symbol. Don&#39;t give it a licence.</li><li>On the Assignments tab, select Add role, add the admin roles the synced account holds now (listed under What was found), and select Review + create.</li><li>Have the person sign in with the new account and set up MFA at https://mysignins.microsoft.com/security-info.</li><li>Once the new account works, take the admin roles off the synced account: in the Microsoft 365 admin centre (https://admin.cloud.microsoft), go to Users &gt; Active users, select the synced account, select Manage roles under Roles, select the access it should keep (no admin roles), and select Save changes.</li></ol><p class="note"><a href="https://learn.microsoft.com/en-us/entra/fundamentals/how-to-create-delete-users">Microsoft Learn</a>. Steps checked on 30 November 2026. Where they differ from Microsoft Learn, follow Microsoft Learn.</p><h4>Message for staff</h4><blockquote class="message">From [date] you&#39;ll have a new account for Microsoft 365 admin work: [admin account]. Use it only in the Microsoft 365 and Entra admin centres. Your normal account doesn&#39;t change.</blockquote><p class="note">Fill in the parts in square brackets before you send it.</p><h4>If you need to undo it</h4><p>Give the synced account its previous admin roles again (listed under What was found) through Users &gt; Active users &gt; Manage roles, and delete the cloud-only account if it&#39;s no longer needed.</p><h4>How to prove it worked</h4><p>Run the assessment again: this check should pass.</p></article>
+<article class="fix item low" id="item-SCF-GUEST-SETTINGS"><h3><span class="badge low">Low</span> Guest access and guest invitations are restricted <span class="rule-id">SCF-GUEST-SETTINGS</span></h3><dl><dt>Effort</dt><dd>Quick: up to an hour</dd><dt>Effect on staff</dt><dd>Low impact. Staff who want to invite someone from outside ask an admin or a named Guest Inviter.</dd><dt>Licence</dt><dd>Business Standard or Business Premium.</dd></dl><h4>What was found</h4><ul class="found"><li>GuestInvitesFrom: everyone</li><li>GuestAccess: Limited</li></ul><p class="note">How it was rated: Authorization-Policy.csv GuestInvitesFrom is &#39;everyone&#39;; expected none or adminsAndGuestInviters; Authorization-Policy.csv GuestAccess is &#39;Limited&#39;</p><h4>Before you start</h4><p><strong>Check first:</strong></p><ul><li>Existing guests keep their access: this only changes who can invite new ones.</li><li>Depending on your SharePoint sharing settings, sharing files with new people outside the company may also need an admin or Guest Inviter.</li></ul><h4>Steps</h4><ol class="steps"><li>Sign in to the Microsoft Entra admin centre (https://entra.microsoft.com) as a Global Administrator or External Identity Provider Administrator.</li><li>Browse to Entra ID &gt; External Identities &gt; External collaboration settings.</li><li>Under Guest invite settings, select Only users assigned to specific admin roles can invite guest users.</li><li>Under Guest user access, if Guest users have the same access as members (most inclusive) is selected, change it to Guest users have limited access to properties and memberships of directory objects.</li><li>Select Save.</li><li>If some staff need to invite guests, give them the Guest Inviter role: browse to Entra ID &gt; Roles &amp; admins, select Guest Inviter, select Add assignments, choose them, and select Add.</li></ol><p class="note"><a href="https://learn.microsoft.com/en-us/entra/external-id/external-collaboration-settings-configure">Microsoft Learn</a>. Steps checked on 30 November 2026. Where they differ from Microsoft Learn, follow Microsoft Learn.</p><h4>Message for staff</h4><blockquote class="message">From [date], only [names] can invite people from outside the company into our Microsoft 365 as guests. If you need to work with someone external, ask one of them.</blockquote><p class="note">Fill in the parts in square brackets before you send it.</p><h4>If you need to undo it</h4><p>In External collaboration settings, select the options shown under What was found, and select Save.</p><h4>How to prove it worked</h4><p>Run the assessment again: this check should pass.</p></article>
+</section>
+
+<section id="checks" class="new-page" aria-labelledby="checks-h">
+<p class="section-label" aria-hidden="true">05</p>
+<h2 id="checks-h">Checks to make</h2>
+<p>These couldn&#39;t be checked from Microsoft 365. Check each one. If it isn&#39;t in place, use its steps.</p>
+<article class="fix item unknown" id="item-MAL-DEVICE-ANTIVIRUS"><h3><span class="badge high">High</span> Antivirus real-time protection is set by policy on managed devices <span class="rule-id">MAL-DEVICE-ANTIVIRUS</span></h3><dl><dt>Effort</dt><dd>Small: over an hour, up to half a day</dd><dt>Effect on staff</dt><dd>Defender Antivirus is built into Windows, so most staff notice no change.</dd><dt>Licence</dt><dd>Business Premium for the full fix. This client has Business Standard, so use the Business Standard steps below.</dd></dl><h4>How to check</h4><p>On each computer, check Microsoft Defender Antivirus (or another anti-malware product) is on, with real-time protection, and updates itself automatically.</p><p class="note">Unknown on this licence. If it isn&#39;t in place, it&#39;s a High-priority fix.</p><h4>What was found</h4><p class="note">How it was rated: no result for check DEFENDER-REALTIMESCAN-001 in this run (its collector failed or didn&#39;t run) (the rule gives the reason &#39;licence&#39; when this data is missing)</p><p><strong>If it isn&#39;t in place,</strong> use the steps below.</p><h4>Before you start</h4><p><strong>Check first:</strong></p><ul><li>Business Premium: the computers must be enrolled in Intune for a policy to reach them. Enrolling them is a project of its own.</li><li>If another antivirus product is installed, check with its supplier before changing anything, so the two don&#39;t conflict.</li></ul><h4>Steps</h4><h5>Business Standard <span class="badge pass">This client</span></h5><ol class="steps"><li>Business Standard can&#39;t manage or report on devices, so check each Windows computer by hand.</li><li>On each computer, open Windows Security (search the Start menu for Security), select Virus &amp; threat protection, then Virus &amp; threat protection settings, and check Real-time protection is On.</li><li>If another antivirus product is installed instead, check in that product that real-time protection is on and it updates itself.</li><li>Record each computer, the date and what you saw, for your assessor and your Cyber Essentials answers.</li></ol><h5>Business Premium</h5><ol class="steps"><li>Sign in to the Microsoft Intune admin centre (https://intune.microsoft.com) as at least an Endpoint Security Manager.</li><li>Go to Endpoint security &gt; Antivirus, and select Create policy.</li><li>Select Windows as the platform and Microsoft Defender Antivirus as the profile, then select Create.</li><li>Name the policy. In the configuration settings, set Allow Real-Time Monitoring to Allowed, and Allow behavior monitoring to Allowed.</li><li>Assign the policy to all Windows devices, and select Create.</li></ol><p class="note"><a href="https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-security-center-antivirus">Microsoft Learn for Business Standard</a> &middot; <a href="https://learn.microsoft.com/en-us/defender-endpoint/use-intune-config-manager-microsoft-defender-antivirus">Microsoft Learn for Business Premium</a>. Steps checked on 30 November 2026. Where they differ from Microsoft Learn, follow Microsoft Learn.</p><h4>If you need to undo it</h4><p><strong>Business Standard:</strong> Nothing to undo: these are checks.</p><p><strong>Business Premium:</strong> Remove the policy&#39;s assignment, or delete the policy, in Endpoint security &gt; Antivirus.</p><h4>How to prove it worked</h4><p><strong>Business Standard:</strong> Microsoft 365 can&#39;t show this. Once the work is done, the client confirms it, and the assessor records who confirmed it and when.</p><p><strong>Business Premium:</strong> Run the assessment again: this check should pass.</p></article>
+<article class="fix item unknown" id="item-UAC-PARTNER-ACCESS"><h3><span class="badge high">High</span> Only current partners have admin access, with only the roles they need <span class="rule-id">UAC-PARTNER-ACCESS</span></h3><dl><dt>Effort</dt><dd>Quick: up to an hour</dd><dt>Effect on staff</dt><dd>No change for staff.</dd><dt>Licence</dt><dd>Business Standard or Business Premium.</dd></dl><h4>How to check</h4><p>In the Microsoft 365 admin centre, open Settings &gt; Partner relationships: remove any partner you no longer work with, and check the rest hold only the roles they need (Global Administrator gives full control).</p><p class="note">Microsoft doesn&#39;t make this visible to assessment tools. If it isn&#39;t in place, it&#39;s a High-priority fix.</p><h4>What was found</h4><p class="note">How it was rated: not visible to assessment tools: Microsoft&#39;s partner relationship (GDAP) API only answers in the partner&#39;s own tenant, and the older DAP contracts exist only there too. Clients see their partners only in the Microsoft 365 admin centre.</p><p><strong>If it isn&#39;t in place,</strong> use the steps below.</p><h4>Before you start</h4><p><strong>Check first:</strong></p><ul><li>Check with your current IT provider before removing their roles: they may need them for the support you pay for.</li></ul><h4>Steps</h4><ol class="steps"><li>Sign in to the Microsoft 365 admin centre (https://admin.cloud.microsoft) as at least a Billing Administrator.</li><li>Go to Settings &gt; Partner relationships.</li><li>For each partner you no longer work with, select its row, select Remove roles, then select Yes. If Remove roles isn&#39;t shown, contact Partner Center support.</li><li>For partners you still use, check the Roles column, and ask them to request only the roles they need. Global Administrator gives full control.</li><li>Removing roles doesn&#39;t end the relationship: to end it, contact the partner.</li><li>Tell your assessor what you found and changed, with the date: the assessment can&#39;t see this page.</li></ol><p class="note"><a href="https://learn.microsoft.com/en-us/microsoft-365/commerce/manage-partners">Microsoft Learn</a>. Steps checked on 30 November 2026. Where they differ from Microsoft Learn, follow Microsoft Learn.</p><h4>If you need to undo it</h4><p>To give a partner its roles back, ask it to send a new request, and accept it.</p><h4>How to prove it worked</h4><p>Microsoft 365 can&#39;t show this. Once the work is done, the client confirms it, and the assessor records who confirmed it and when.</p></article>
+<article class="fix item unknown" id="item-SCF-AUDIT-LOG"><h3><span class="badge medium">Medium</span> The unified audit log is on <span class="rule-id">SCF-AUDIT-LOG</span></h3><dl><dt>Effort</dt><dd>Quick: up to an hour</dd><dt>Effect on staff</dt><dd>Staff notice no change.</dd><dt>Licence</dt><dd>Business Standard or Business Premium.</dd><dt>Secure Score</dt><dd>Up to 3 more points, from Turn on Microsoft 365 audit log search (mip_search_auditlog).</dd></dl><h4>How to check</h4><p>In the Microsoft Purview portal, open Audit. If there&#39;s a banner offering to start recording user and admin activity, auditing is off; if there&#39;s no banner and you can search, it&#39;s on.</p><p class="note">Couldn&#39;t be checked with the read-only access used. If it isn&#39;t in place, it&#39;s a Medium-priority fix.</p><h4>What was found</h4><ul class="found"><li>Unified Audit Log (UAL) Ingestion: Unable to verify through Exchange Online</li></ul><p class="note">How it was rated: COMPLIANCE-AUDIT-001 (1 result): M365-Assess status &#39;Unknown&#39;; the module&#39;s own text says the data couldn&#39;t be read</p><p><strong>If it isn&#39;t in place,</strong> use the steps below.</p><h4>Steps</h4><ol class="steps"><li>Sign in to the Microsoft Purview portal (https://purview.microsoft.com) with an admin account that has the Audit Logs role, such as a member of the Organization Management role group.</li><li>Select the Audit solution card. If it isn&#39;t shown, select View all solutions, then Audit under Core.</li><li>If a banner offers to start recording, select Start recording user and admin activity. If there&#39;s no banner, auditing is already on.</li><li>Allow up to 60 minutes for recording to start.</li><li>Tell your assessor what you saw, with the date: the read-only assessment account can&#39;t read this setting.</li></ol><p class="note"><a href="https://learn.microsoft.com/en-us/purview/audit-log-enable-disable">Microsoft Learn</a>. Steps checked on 30 November 2026. Where they differ from Microsoft Learn, follow Microsoft Learn.</p><h4>If you need to undo it</h4><p>Auditing can only be turned off with PowerShell, which Microsoft&#39;s page describes. There&#39;s no normal reason to.</p><h4>How to prove it worked</h4><p>Microsoft 365 can&#39;t show this. Once the work is done, the client confirms it, and the assessor records who confirmed it and when.</p></article>
+<article class="fix item unknown" id="item-UAC-INACTIVE-ACCOUNTS"><h3><span class="badge medium">Medium</span> No enabled accounts left unused for 90 days <span class="rule-id">UAC-INACTIVE-ACCOUNTS</span></h3><dl><dt>Effort</dt><dd>Small: over an hour, up to half a day</dd><dt>Effect on staff</dt><dd>Only accounts nobody uses are affected.</dd><dt>Licence</dt><dd>Business Standard or Business Premium.</dd></dl><h4>How to check</h4><p>In the Microsoft 365 admin centre, review Active users for accounts that are no longer needed, such as leavers, and block or delete them.</p><p class="note">Unknown on this licence. If it isn&#39;t in place, it&#39;s a Medium-priority fix.</p><h4>What was found</h4><p class="note">How it was rated: 02-User-Summary.csv StaleMember is &#39;&#39;, not a count (the rule gives the reason &#39;licence&#39; when this data is missing)</p><p><strong>If it isn&#39;t in place,</strong> use the steps below.</p><h4>Before you start</h4><p><strong>Check first:</strong></p><ul><li>Before deleting an account, check nobody needs its email or OneDrive files, and that no email forwarding or shared mailbox relies on it (Microsoft Learn).</li><li>Shared mailboxes are normally never signed in to: block their sign-in rather than deleting them.</li></ul><h4>Steps</h4><h5>Business Standard <span class="badge pass">This client</span></h5><ol class="steps"><li>In the Microsoft 365 admin centre (https://admin.cloud.microsoft), go to Users &gt; Active users, and compare the list with your current staff, contractors and shared mailboxes.</li><li>To see when accounts were last used, go to Reports &gt; Usage, select Microsoft 365 apps, then the Active users tab. It shows the last active date for Exchange, OneDrive, SharePoint and Teams. If names are hidden, an admin can clear Conceal user, group, and site names in all reports under Settings &gt; Org Settings &gt; Reports.</li><li>For each account that&#39;s no longer needed, select it in Users &gt; Active users, select Block sign-in, select Block this user from signing in, and select Save changes.</li><li>Once you&#39;ve checked nobody needs its email or files, select Delete user. A deleted user can be restored for 30 days.</li><li>Record what you blocked or deleted, and when, for your assessor: Business Standard can&#39;t show sign-in dates, so the re-assessment relies on your confirmation.</li></ol><h5>Business Premium</h5><ol class="steps"><li>In the Microsoft Entra admin centre (https://entra.microsoft.com), signed in as at least a Reports Reader, browse to Entra ID &gt; Users, select Manage view &gt; Edit columns, and add Last interactive sign-in time.</li><li>Filter that column to find accounts not used for 90 days or more, and accounts that have never signed in.</li><li>For each account that&#39;s no longer needed, in the Microsoft 365 admin centre (https://admin.cloud.microsoft), select it in Users &gt; Active users, select Block sign-in, select Block this user from signing in, and select Save changes.</li><li>Once you&#39;ve checked nobody needs its email or files, select Delete user. A deleted user can be restored for 30 days.</li></ol><p class="note"><a href="https://learn.microsoft.com/en-us/microsoft-365/admin/activity-reports/active-users-ww">Microsoft Learn for Business Standard</a> &middot; <a href="https://learn.microsoft.com/en-us/entra/identity/monitoring-health/howto-manage-inactive-user-accounts">Microsoft Learn for Business Premium</a>. Steps checked on 30 November 2026. Where they differ from Microsoft Learn, follow Microsoft Learn.</p><h4>If you need to undo it</h4><p>Unblock an account by selecting it in Users &gt; Active users, selecting Block sign-in and clearing Block this user from signing in. Restore a deleted account within 30 days: go to Users &gt; Deleted users, select it, select Restore user, set a password and select Restore, then give it a licence again if it needs one.</p><h4>How to prove it worked</h4><p><strong>Business Standard:</strong> Microsoft 365 can&#39;t show this. Once the work is done, the client confirms it, and the assessor records who confirmed it and when.</p><p><strong>Business Premium:</strong> Run the assessment again: this check should pass.</p></article>
+<article class="fix item unknown" id="item-UAC-PASSWORD-NOEXPIRY"><h3><span class="badge low">Low</span> Passwords aren&#39;t forced to expire <span class="rule-id">UAC-PASSWORD-NOEXPIRY</span></h3><dl><dt>Effort</dt><dd>Quick: up to an hour</dd><dt>Effect on staff</dt><dd>Low impact. Staff stop being asked to change their password on a schedule.</dd><dt>Licence</dt><dd>Business Standard or Business Premium.</dd></dl><h4>How to check</h4><p>In the Microsoft 365 admin centre, open Settings &gt; Org Settings &gt; Security and Privacy &gt; Password expiration policy and check passwords are set never to expire.</p><p class="note">Couldn&#39;t be checked with the read-only access used. If it isn&#39;t in place, it&#39;s a Low-priority fix.</p><h4>What was found</h4><ul class="found"><li>Password expiration policy (contoso.example): Never expire</li><li>Password expiration policy (contoso.onmicrosoft.com): Insufficient permissions or license</li></ul><p class="note">How it was rated: ENTRA-PASSWORD-001 (2 results): M365-Assess status &#39;Pass&#39;; its collector finished as &#39;Partial&#39;, but this check only passes after its own read succeeded (verified in the M365-Assess 2.14.0 source); M365-Assess status &#39;Pass&#39;; the module&#39;s own text says the data couldn&#39;t be read</p><p><strong>If it isn&#39;t in place,</strong> use the steps below.</p><h4>Before you start</h4><p><strong>Check first:</strong></p><ul><li>This setting covers accounts created in Microsoft 365. Accounts synced from an on-premises server follow that server&#39;s policy (Microsoft Learn).</li></ul><h4>Steps</h4><ol class="steps"><li>Sign in to the Microsoft 365 admin centre (https://admin.cloud.microsoft) as at least a User Administrator.</li><li>Select Show all, then Settings &gt; Org Settings.</li><li>Select the Security and Privacy tab, then Password expiration policy.</li><li>Tick Set passwords to never expire (recommended), and select Save.</li></ol><p class="note"><a href="https://learn.microsoft.com/en-us/microsoft-365/admin/manage/set-password-expiration-policy">Microsoft Learn</a>. Steps checked on 30 November 2026. Where they differ from Microsoft Learn, follow Microsoft Learn.</p><h4>Message for staff</h4><blockquote class="message">From [date], you won&#39;t be asked to change your Microsoft 365 password on a schedule any more. Please still change it straight away if you think someone else knows it, and tell [contact].</blockquote><p class="note">Fill in the parts in square brackets before you send it.</p><h4>If you need to undo it</h4><p>Clear Set passwords to never expire (recommended), enter the number of days shown under What was found in Days before passwords expire, and select Save.</p><h4>How to prove it worked</h4><p>Run the assessment again: this check should pass.</p></article>
+</section>
+
+<section id="licences-review" class="new-page" aria-labelledby="licences-review-h">
+<p class="section-label" aria-hidden="true">06</p>
+<h2 id="licences-review-h">Licences to review</h2>
+<p>Licences the client may not need. Removing them doesn&#39;t change security, so it&#39;s the client&#39;s decision, separate from the fixes above. Don&#39;t remove anything without their agreement.</p><h3>Blocked accounts with a paid licence</h3><table><caption>Blocked from signing in, with a paid licence</caption><thead><tr><th scope="col">Account</th><th scope="col">Paid licences</th></tr></thead><tbody><tr><th scope="row">former@contoso.example</th><td>Microsoft 365 Business Standard</td></tr></tbody></table><h4>Check first</h4><ul class="checklist"><li>Whether it&#39;s a shared mailbox. A shared mailbox can hold up to 50 GB without a licence. It needs one if it holds more, needs a larger archive, or is on litigation hold.</li><li>If it belonged to someone who has left and the client wants their email kept, convert the mailbox to a shared mailbox first (Former employee: keep their email).</li><li>Any holds on the mailbox are removed before the licence is (Former employee: remove the licence).</li></ul><h4>Steps</h4><ol class="steps"><li>In the Microsoft 365 admin centre (https://admin.cloud.microsoft), go to Users &gt; Active users and select the account.</li><li>Select Licenses and apps, expand Licenses, clear the licence, and select Save changes.</li></ol><p class="note">Once the licence is removed, the account&#39;s Exchange Online data is held for 30 days, then deleted and can&#39;t be recovered. OneDrive files aren&#39;t deleted unless the account itself is deleted.</p><h3>Licences another licence already includes</h3><table><caption>Doubled-up licences</caption><thead><tr><th scope="col">Account</th><th scope="col">Licence to review</th><th scope="col">Already included in</th><th scope="col">Why</th></tr></thead><tbody><tr><th scope="row">sam@contoso.example</th><td>Exchange Online (Plan 1)</td><td>Microsoft 365 Business Standard</td><td>Every service in Exchange Online (Plan 1) is also in Microsoft 365 Business Standard, by Microsoft&#39;s licence data for this tenant.</td></tr></tbody></table><p>Before you remove a licence, check that the licence the account keeps has the services it uses, and none of them turned off for that account.</p><h4>Steps</h4><ol class="steps"><li>In the Microsoft 365 admin centre (https://admin.cloud.microsoft), go to Users &gt; Active users and select the account.</li><li>Select Licenses and apps, expand Licenses, clear the licence, and select Save changes.</li></ol><h3>Bought licences nobody has</h3><table><caption>Not assigned to anyone</caption><thead><tr><th scope="col">Licence</th><th scope="col">Not assigned</th><th scope="col">Current term ends</th></tr></thead><tbody><tr><th scope="row">Exchange Online (Plan 1)</th><td>1</td><td>31 March 2027</td></tr><tr><th scope="row">Microsoft 365 Business Standard</th><td>6</td><td>31 March 2027</td></tr></tbody></table><h4>Steps</h4><ol class="steps"><li>Remove the licences from accounts first, as above: the total can&#39;t go below the number assigned.</li><li>In the Microsoft 365 admin centre (https://admin.cloud.microsoft), go to Billing &gt; Your products and select the subscription.</li><li>Select Remove licenses, enter the new total under New quantity, and select Save.</li></ol><p class="note">Microsoft only allows this for a limited time after the subscription is bought or renewed, or after more licences are bought (seven days, for some billing accounts), and only while recurring billing is on. Prepaid subscriptions can&#39;t be reduced. If the client buys through a Microsoft partner (CSP), the partner makes the change.</p><p class="note">Microsoft Learn: <a href="https://learn.microsoft.com/en-us/microsoft-365/admin/manage/remove-licenses-from-users">Remove licences from users</a> &middot; <a href="https://learn.microsoft.com/en-us/microsoft-365/commerce/licenses/buy-licenses">Buy or remove licences</a> &middot; <a href="https://learn.microsoft.com/en-us/microsoft-365/admin/email/about-shared-mailboxes">About shared mailboxes</a> &middot; <a href="https://learn.microsoft.com/en-us/microsoft-365/admin/add-users/remove-former-employee-step-4">Former employee: keep their email</a> &middot; <a href="https://learn.microsoft.com/en-us/microsoft-365/admin/add-users/remove-former-employee-step-6">Former employee: remove the licence</a>. Steps checked on 1 December 2026. Where they differ from Microsoft Learn, follow Microsoft Learn. Which licences are paid, and which include others, was checked against Microsoft&#39;s documentation on 1 December 2026.</p>
+</section>
+
+<section id="proving" aria-labelledby="proving-h">
+<p class="section-label" aria-hidden="true">07</p>
+<h2 id="proving-h">Proving the work</h2>
+<p>When the work is done, Your business name runs a second assessment into a new evidence folder; the first assessment&#39;s evidence is never changed. Each fix is proven by its check passing. What Microsoft 365 can&#39;t show is proven by the client&#39;s confirmation, recorded with who confirmed it and when. Microsoft Secure Score can take a week or more to catch up, so it doesn&#39;t prove a fix.</p>
+<table><caption>How each item is proven</caption><thead><tr><th scope="col">Item</th><th scope="col">Where</th><th scope="col">Proven by</th></tr></thead><tbody><tr><th scope="row"><a href="#item-UAC-MFA-REGISTERED">Every user has MFA set up</a></th><td>Now</td><td>Its check passing</td></tr><tr><th scope="row"><a href="#item-UAC-ADMIN-SEPARATE">Admin accounts are kept separate from everyday accounts</a></th><td>Next</td><td>Its check passing</td></tr><tr><th scope="row"><a href="#item-UAC-BREAKGLASS">Two emergency (break-glass) accounts are set up correctly</a></th><td>Next</td><td>Its check passing</td></tr><tr><th scope="row"><a href="#item-SCF-APP-CONSENT">Staff can&#39;t give unvetted apps access to company data</a></th><td>Later</td><td>Its check passing</td></tr><tr><th scope="row"><a href="#item-UAC-ADMIN-CLOUDONLY">Admin accounts are cloud-only, not synced from on-premises</a></th><td>Later</td><td>Its check passing</td></tr><tr><th scope="row"><a href="#item-SCF-GUEST-SETTINGS">Guest access and guest invitations are restricted</a></th><td>Later</td><td>Its check passing</td></tr><tr><th scope="row"><a href="#item-MAL-DEVICE-ANTIVIRUS">Antivirus real-time protection is set by policy on managed devices</a></th><td>Checks to make</td><td>Business Standard: Client confirmation; Business Premium: Its check passing</td></tr><tr><th scope="row"><a href="#item-UAC-PARTNER-ACCESS">Only current partners have admin access, with only the roles they need</a></th><td>Checks to make</td><td>Client confirmation</td></tr><tr><th scope="row"><a href="#item-SCF-AUDIT-LOG">The unified audit log is on</a></th><td>Checks to make</td><td>Client confirmation</td></tr><tr><th scope="row"><a href="#item-UAC-INACTIVE-ACCOUNTS">No enabled accounts left unused for 90 days</a></th><td>Checks to make</td><td>Business Standard: Client confirmation; Business Premium: Its check passing</td></tr><tr><th scope="row"><a href="#item-UAC-PASSWORD-NOEXPIRY">Passwords aren&#39;t forced to expire</a></th><td>Checks to make</td><td>Its check passing</td></tr></tbody></table>
+</section>
+
+</main>
+
+<footer>
+<span class="orb" aria-hidden="true"></span>
+<p class="footer-brand">Your business name</p>
+<p>Implementation pack prepared by Your business name for Contoso Example Ltd. Contains personal data: delete every copy once the work is signed off. These are portal steps only. Where they differ from Microsoft Learn, follow Microsoft Learn.</p>
+</footer>
+
+</div>
+</body>
+</html>

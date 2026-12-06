@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="790" viewBox="0 0 1400 790" role="img" aria-labelledby="title desc">
+  <title id="title">System context and trust boundaries</title>
+  <desc id="desc">The client's Microsoft 365 tenant in the Microsoft cloud. The assessor's PC, with an assessing Windows account that runs the engine, rating and report builders over a data root only it can read, and a development Windows account that holds the code. GitHub, which holds code only. The client's business owner and IT admin, who receive the reports. Trust boundaries B1 to B5 mark where trust changes.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2B6CB0"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill: #1F2933; }
+      .title { font-size: 24px; font-weight: 700; }
+      .subtitle { font-size: 14px; fill: #4B5563; }
+      .zone { font-size: 15px; font-weight: 700; }
+      .cloud { fill: #3E4C63; }
+      .green { fill: #0B6B52; }
+      .purple { fill: #4B4B6E; }
+      .blue { fill: #1E4E8C; }
+      .h { font-size: 15px; font-weight: 700; }
+      .b { font-size: 12.5px; }
+      .lbl { font-size: 12px; fill: #374151; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }
+      .red { fill: #B42318; }
+      .pill { font-size: 11px; font-weight: 700; fill: #FFFFFF; }
+    </style>
+  </defs>
+
+  <rect width="1400" height="790" fill="#FFFFFF"/>
+  <text x="40" y="46" class="title">System context and trust boundaries</text>
+  <text x="40" y="72" class="subtitle">Who and what takes part in an assessment, where trust changes (B1 to B5), and what never crosses.</text>
+
+  <!-- Microsoft cloud: the client's tenant -->
+  <rect x="40" y="110" width="290" height="420" rx="14" fill="#F3F6FB" stroke="#6B7A90" stroke-width="1.5"/>
+  <text x="58" y="136" class="zone cloud">Microsoft cloud</text>
+  <rect x="60" y="150" width="250" height="360" rx="12" fill="#E8F0FB" stroke="#2B6CB0" stroke-width="1.5"/>
+  <text x="78" y="178" class="h">Client's Microsoft 365</text>
+  <text x="78" y="197" class="h">tenant</text>
+  <rect x="80" y="216" width="210" height="46" rx="8" fill="#FFFFFF" stroke="#2B6CB0"/>
+  <text x="185" y="244" class="b" text-anchor="middle">Microsoft Graph</text>
+  <rect x="80" y="276" width="210" height="46" rx="8" fill="#FFFFFF" stroke="#2B6CB0"/>
+  <text x="185" y="304" class="b" text-anchor="middle">Exchange Online</text>
+  <rect x="80" y="336" width="210" height="46" rx="8" fill="#FFFFFF" stroke="#2B6CB0"/>
+  <text x="185" y="364" class="b" text-anchor="middle">Security &amp; Compliance</text>
+  <text x="80" y="418" class="b">Read through one Global</text>
+  <text x="80" y="436" class="b">Reader account that the</text>
+  <text x="80" y="454" class="b">client creates. No app</text>
+  <text x="80" y="472" class="b">registrations.</text>
+
+  <!-- Assessor's PC -->
+  <rect x="420" y="110" width="610" height="500" rx="14" fill="#F7F8F8" stroke="#4B5563" stroke-width="1.5"/>
+  <text x="440" y="136" class="zone">Assessor's PC (encrypted disk)</text>
+
+  <!-- Assessing Windows account -->
+  <rect x="440" y="150" width="570" height="290" rx="12" fill="#EEF7F2" stroke="#0B6B52" stroke-width="1.5"/>
+  <text x="458" y="174" class="zone green">Assessing Windows account</text>
+
+  <rect x="460" y="190" width="165" height="74" rx="10" fill="#FFFFFF" stroke="#0B6B52"/>
+  <text x="476" y="214" class="h">Engine</text>
+  <text x="476" y="234" class="b">Verifies the sign-in,</text>
+  <text x="476" y="252" class="b">collects, seals</text>
+
+  <rect x="642" y="190" width="165" height="74" rx="10" fill="#FFFFFF" stroke="#0B6B52"/>
+  <text x="658" y="214" class="h">Rating</text>
+  <text x="658" y="234" class="b">18 versioned rules,</text>
+  <text x="658" y="252" class="b">unknown never a pass</text>
+
+  <rect x="824" y="190" width="168" height="74" rx="10" fill="#FFFFFF" stroke="#0B6B52"/>
+  <text x="840" y="214" class="h">Report builders</text>
+  <text x="840" y="234" class="b">Fixed wording,</text>
+  <text x="840" y="252" class="b">no scripts</text>
+
+  <!-- Data root (cylinder) -->
+  <path d="M460,330 L460,405 A266,12 0 0,0 992,405 L992,330 Z" fill="#FFF6E0" stroke="#B7791F" stroke-width="1.5"/>
+  <ellipse cx="726" cy="330" rx="266" ry="12" fill="#FFF6E0" stroke="#B7791F" stroke-width="1.5"/>
+  <text x="726" y="366" class="h" text-anchor="middle">Data root: readable only by this account</text>
+  <text x="726" y="388" class="b" text-anchor="middle">evidence · manifests · ledger · results · reports</text>
+
+  <!-- Flows inside the assessing account -->
+  <line x1="542" y1="264" x2="542" y2="319" stroke="#374151" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="550" y="296" class="lbl">seals evidence</text>
+  <line x1="724" y1="318" x2="724" y2="266" stroke="#374151" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="732" y="298" class="lbl">verified, then rated</text>
+  <line x1="908" y1="320" x2="908" y2="266" stroke="#374151" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="916" y="290" class="lbl">tenant values,</text>
+  <text x="916" y="305" class="lbl">HTML-encoded</text>
+  <rect x="688" y="281" width="30" height="18" rx="9" fill="#B42318"/>
+  <text x="703" y="294" class="pill" text-anchor="middle">B5</text>
+  <rect x="872" y="281" width="30" height="18" rx="9" fill="#B42318"/>
+  <text x="887" y="294" class="pill" text-anchor="middle">B4</text>
+
+  <!-- Development Windows account -->
+  <rect x="440" y="480" width="570" height="112" rx="12" fill="#F3F2F8" stroke="#5B5B7A" stroke-width="1.5"/>
+  <text x="458" y="504" class="zone purple">Development Windows account</text>
+  <rect x="460" y="512" width="270" height="72" rx="10" fill="#FFFFFF" stroke="#5B5B7A"/>
+  <text x="476" y="536" class="h">Code repository</text>
+  <text x="476" y="556" class="b">code, rules, templates,</text>
+  <text x="476" y="573" class="b">synthetic samples, tests</text>
+  <text x="770" y="530" class="b">No client data, ever:</text>
+  <text x="770" y="548" class="b">Windows permissions keep</text>
+  <text x="770" y="566" class="b">the data root out of reach.</text>
+
+  <!-- B2: blocked -->
+  <line x1="700" y1="512" x2="700" y2="420" stroke="#B42318" stroke-width="1.8" stroke-dasharray="6 5"/>
+  <circle cx="700" cy="460" r="10" fill="#FFFFFF" stroke="#B42318" stroke-width="1.8"/>
+  <path d="M694,454 L706,466 M706,454 L694,466" stroke="#B42318" stroke-width="2"/>
+  <text x="718" y="465" class="lbl red">no access</text>
+  <rect x="652" y="451" width="30" height="18" rx="9" fill="#B42318"/>
+  <text x="667" y="464" class="pill" text-anchor="middle">B2</text>
+
+  <!-- GitHub, code only -->
+  <rect x="560" y="660" width="230" height="60" rx="10" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.5"/>
+  <text x="675" y="686" class="h" text-anchor="middle">GitHub (private)</text>
+  <text x="675" y="706" class="b" text-anchor="middle">code only, never client data</text>
+  <path d="M520,584 V690 H558" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="528" y="640" class="lbl">push</text>
+  <path d="M790,690 H960 V444" fill="none" stroke="#374151" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="968" y="640" class="lbl">pull, code only</text>
+  <rect x="800" y="660" width="30" height="18" rx="9" fill="#B42318"/>
+  <text x="815" y="673" class="pill" text-anchor="middle">B3</text>
+
+  <!-- B1: reads only -->
+  <line x1="458" y1="227" x2="312" y2="227" stroke="#374151" stroke-width="1.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+  <text x="375" y="204" class="lbl" text-anchor="middle">reads only,</text>
+  <text x="375" y="219" class="lbl" text-anchor="middle">as Global Reader</text>
+  <rect x="360" y="236" width="30" height="18" rx="9" fill="#B42318"/>
+  <text x="375" y="249" class="pill" text-anchor="middle">B1</text>
+
+  <!-- Client organisation -->
+  <rect x="1110" y="110" width="250" height="300" rx="14" fill="#F4F8FD" stroke="#2B6CB0" stroke-width="1.5"/>
+  <text x="1128" y="136" class="zone blue">Client organisation</text>
+  <rect x="1130" y="170" width="210" height="86" rx="10" fill="#FFFFFF" stroke="#2B6CB0"/>
+  <text x="1146" y="194" class="h">Business owner</text>
+  <text x="1146" y="214" class="b">Gets the owner report</text>
+  <text x="1146" y="232" class="b">and the sign-off report.</text>
+  <rect x="1130" y="280" width="210" height="110" rx="10" fill="#FFFFFF" stroke="#2B6CB0"/>
+  <text x="1146" y="304" class="h">IT admin or provider</text>
+  <text x="1146" y="324" class="b">Sets up the Global Reader</text>
+  <text x="1146" y="342" class="b">account and consent. Gets</text>
+  <text x="1146" y="360" class="b">the implementation pack</text>
+  <text x="1146" y="378" class="b">and makes the fixes.</text>
+
+  <!-- Reports to the client -->
+  <line x1="992" y1="227" x2="1108" y2="227" stroke="#374151" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="1050" y="218" class="lbl" text-anchor="middle">reports</text>
+
+  <!-- Set-up by the client's admin -->
+  <path d="M1340,335 H1382 V748 H290 V514" fill="none" stroke="#2B6CB0" stroke-width="1.6" marker-end="url(#arrBlue)"/>
+  <text x="836" y="740" class="lbl" text-anchor="middle">Before the assessment, the client's admin creates the Global Reader account and grants read-only consent</text>
+
+  <!-- Key -->
+  <rect x="1075" y="450" width="285" height="170" rx="12" fill="#FFFFFF" stroke="#D1D5DB"/>
+  <text x="1093" y="476" class="h">Key</text>
+  <rect x="1093" y="492" width="30" height="18" rx="9" fill="#B42318"/>
+  <text x="1108" y="505" class="pill" text-anchor="middle">B1</text>
+  <text x="1135" y="506" class="b">Trust boundary (threat model)</text>
+  <line x1="1093" y1="534" x2="1123" y2="534" stroke="#374151" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="1135" y="538" class="b">Data or code flow</text>
+  <line x1="1093" y1="562" x2="1123" y2="562" stroke="#2B6CB0" stroke-width="1.6" marker-end="url(#arrBlue)"/>
+  <text x="1135" y="566" class="b">Action by the client</text>
+  <line x1="1093" y1="592" x2="1123" y2="592" stroke="#B42318" stroke-width="1.8" stroke-dasharray="6 5"/>
+  <text x="1135" y="596" class="b">Blocked by Windows permissions</text>
+</svg>

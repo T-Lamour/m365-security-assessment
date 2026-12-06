@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="680" viewBox="0 0 1240 680" role="img" aria-labelledby="title desc">
+  <title id="title">Assessment pipeline</title>
+  <desc id="desc">Seven stages. Connected to the client's tenant and reading only: preflight, verify the sign-in, collect, and seal the evidence. Offline, in the assessing account: rate, report, and re-assess and sign off. A failed sign-in check stops the run with nothing collected, and changed evidence is refused.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#B42318"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill: #1F2933; }
+      .title { font-size: 24px; font-weight: 700; }
+      .subtitle { font-size: 14px; fill: #4B5563; }
+      .band { font-size: 13px; font-weight: 700; fill: #0B6B52; }
+      .h { font-size: 16px; font-weight: 700; }
+      .b { font-size: 12.5px; }
+      .strong { font-weight: 700; }
+      .num { font-size: 13px; font-weight: 700; fill: #FFFFFF; }
+      .lbl { font-size: 12px; fill: #374151; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }
+      .stop { font-size: 12.5px; font-weight: 700; fill: #B42318; }
+    </style>
+  </defs>
+
+  <rect width="1240" height="680" fill="#FFFFFF"/>
+  <text x="40" y="46" class="title">Assessment pipeline</text>
+  <text x="40" y="72" class="subtitle">Each stage checks the one before it. A failed check stops the run instead of giving a weaker result.</text>
+
+  <text x="40" y="112" class="band">Connected to the client's tenant, reading only</text>
+
+  <!-- 1 Preflight -->
+  <rect x="40" y="128" width="260" height="160" rx="12" fill="#FFFFFF" stroke="#0B6B52" stroke-width="1.5"/>
+  <circle cx="66" cy="155" r="14" fill="#0B6B52"/>
+  <text x="66" y="160" class="num" text-anchor="middle">1</text>
+  <text x="90" y="161" class="h">Preflight</text>
+  <text x="58" y="192" class="b">Checks the toolchain, pinned</text>
+  <text x="58" y="211" class="b">module versions and every</text>
+  <text x="58" y="230" class="b">safety check.</text>
+  <text x="58" y="266" class="b strong">Never connects to a tenant.</text>
+
+  <!-- 2 Verify the sign-in -->
+  <rect x="340" y="128" width="260" height="160" rx="12" fill="#FFFFFF" stroke="#0B6B52" stroke-width="1.5"/>
+  <circle cx="366" cy="155" r="14" fill="#0B6B52"/>
+  <text x="366" y="160" class="num" text-anchor="middle">2</text>
+  <text x="390" y="161" class="h">Verify the sign-in</text>
+  <text x="358" y="192" class="b">The assessor types the tenant</text>
+  <text x="358" y="211" class="b">domain. The engine checks the</text>
+  <text x="358" y="230" class="b">account, the tenant, Global</text>
+  <text x="358" y="249" class="b">Reader as the only role, and</text>
+  <text x="358" y="268" class="b">that consent is granted.</text>
+
+  <!-- 3 Collect -->
+  <rect x="640" y="128" width="260" height="160" rx="12" fill="#FFFFFF" stroke="#0B6B52" stroke-width="1.5"/>
+  <circle cx="666" cy="155" r="14" fill="#0B6B52"/>
+  <text x="666" y="160" class="num" text-anchor="middle">3</text>
+  <text x="690" y="161" class="h">Collect</text>
+  <text x="658" y="192" class="b">M365-Assess 2.14.0 and six</text>
+  <text x="658" y="211" class="b">read-only collectors of its own.</text>
+  <text x="658" y="230" class="b">Graph GET requests and</text>
+  <text x="658" y="249" class="b">read-only cmdlets only.</text>
+  <text x="658" y="270" class="b strong">Nothing in the tenant changes.</text>
+
+  <!-- 4 Seal the evidence -->
+  <rect x="940" y="128" width="260" height="160" rx="12" fill="#FFFFFF" stroke="#0B6B52" stroke-width="1.5"/>
+  <circle cx="966" cy="155" r="14" fill="#0B6B52"/>
+  <text x="966" y="160" class="num" text-anchor="middle">4</text>
+  <text x="990" y="161" class="h">Seal the evidence</text>
+  <text x="958" y="192" class="b">The SHA-256 of every file goes</text>
+  <text x="958" y="211" class="b">in the run's manifest. Files are</text>
+  <text x="958" y="230" class="b">set read-only, and the</text>
+  <text x="958" y="249" class="b">manifest's hash goes in an</text>
+  <text x="958" y="268" class="b">append-only ledger.</text>
+
+  <line x1="300" y1="208" x2="336" y2="208" stroke="#374151" stroke-width="1.8" marker-end="url(#arr)"/>
+  <line x1="600" y1="208" x2="636" y2="208" stroke="#374151" stroke-width="1.8" marker-end="url(#arr)"/>
+  <line x1="900" y1="208" x2="936" y2="208" stroke="#374151" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- Gate: sign-in checks -->
+  <line x1="470" y1="288" x2="470" y2="313" stroke="#B42318" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#arrRed)"/>
+  <rect x="330" y="316" width="280" height="34" rx="17" fill="#FDECEA" stroke="#B42318" stroke-width="1.5"/>
+  <text x="470" y="338" class="stop" text-anchor="middle">Any check fails: stop, collect nothing</text>
+
+  <!-- To the offline stages -->
+  <path d="M1070,288 V392 H330 V436" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="700" y="385" class="lbl" text-anchor="middle">sealed run</text>
+
+  <text x="40" y="424" class="band">Offline, in the assessing account</text>
+
+  <!-- 5 Rate -->
+  <rect x="40" y="440" width="340" height="160" rx="12" fill="#FFFFFF" stroke="#0B6B52" stroke-width="1.5"/>
+  <circle cx="66" cy="467" r="14" fill="#0B6B52"/>
+  <text x="66" y="472" class="num" text-anchor="middle">5</text>
+  <text x="90" y="473" class="h">Rate</text>
+  <text x="58" y="504" class="b">Checks the evidence against its</text>
+  <text x="58" y="523" class="b">manifest and the ledger first.</text>
+  <text x="58" y="542" class="b">18 rules, stored as versioned</text>
+  <text x="58" y="561" class="b">JSON. Missing data is unknown,</text>
+  <text x="58" y="580" class="b">with the reason, never a pass.</text>
+
+  <!-- 6 Report -->
+  <rect x="440" y="440" width="340" height="160" rx="12" fill="#FFFFFF" stroke="#0B6B52" stroke-width="1.5"/>
+  <circle cx="466" cy="467" r="14" fill="#0B6B52"/>
+  <text x="466" y="472" class="num" text-anchor="middle">6</text>
+  <text x="490" y="473" class="h">Report</text>
+  <text x="458" y="504" class="b">Owner report: priorities and</text>
+  <text x="458" y="523" class="b">readiness, counts and roles only.</text>
+  <text x="458" y="542" class="b">Implementation pack: named</text>
+  <text x="458" y="561" class="b">accounts, portal steps, rollback</text>
+  <text x="458" y="580" class="b">and how to prove each fix.</text>
+
+  <!-- 7 Re-assess and sign off -->
+  <rect x="840" y="440" width="340" height="160" rx="12" fill="#FFFFFF" stroke="#0B6B52" stroke-width="1.5"/>
+  <circle cx="866" cy="467" r="14" fill="#0B6B52"/>
+  <text x="866" y="472" class="num" text-anchor="middle">7</text>
+  <text x="890" y="473" class="h">Re-assess and sign off</text>
+  <text x="858" y="504" class="b">After the fixes, a second</text>
+  <text x="858" y="523" class="b">assessment runs every stage</text>
+  <text x="858" y="542" class="b">again. Both summaries are</text>
+  <text x="858" y="561" class="b">checked against the ledger,</text>
+  <text x="858" y="580" class="b">then compared finding by finding.</text>
+
+  <line x1="380" y1="520" x2="436" y2="520" stroke="#374151" stroke-width="1.8" marker-end="url(#arr)"/>
+  <line x1="780" y1="520" x2="836" y2="520" stroke="#374151" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- Gate: evidence integrity -->
+  <line x1="210" y1="600" x2="210" y2="619" stroke="#B42318" stroke-width="1.6" stroke-dasharray="4 4" marker-end="url(#arrRed)"/>
+  <rect x="80" y="622" width="260" height="34" rx="17" fill="#FDECEA" stroke="#B42318" stroke-width="1.5"/>
+  <text x="210" y="644" class="stop" text-anchor="middle">Evidence changed: refuse to rate</text>
+</svg>

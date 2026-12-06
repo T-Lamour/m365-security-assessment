@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">Evidence integrity</title>
+  <desc id="desc">Each file in a run folder is hashed with SHA-256 into the run's manifest. The manifest's own hash is appended to a ledger outside the run folders. Rating, reports and sign-off each check the evidence against the manifest and the ledger before using it, and refuse on any difference.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0B6B52"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill: #1F2933; }
+      .title { font-size: 24px; font-weight: 700; }
+      .subtitle { font-size: 14px; fill: #4B5563; }
+      .h { font-size: 16px; font-weight: 700; }
+      .b { font-size: 12.5px; }
+      .note { font-size: 12px; fill: #4B5563; }
+      .mono { font-family: Consolas, "Courier New", monospace; font-size: 11.5px; fill: #374151; }
+      .monoh { font-family: Consolas, "Courier New", monospace; font-size: 16px; font-weight: 700; }
+      .band { font-size: 13px; font-weight: 700; fill: #0B6B52; }
+      .lbl { font-size: 12px; fill: #374151; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="620" fill="#FFFFFF"/>
+  <text x="40" y="46" class="title">Evidence integrity</text>
+  <text x="40" y="72" class="subtitle">Every file is hashed as it's collected, and checked again before anything is rated, reported or signed off.</text>
+
+  <!-- Run folder -->
+  <rect x="40" y="110" width="320" height="260" rx="12" fill="#FFF8E8" stroke="#B7791F" stroke-width="1.5"/>
+  <text x="60" y="140" class="h">Run folder</text>
+  <text x="60" y="160" class="note">never reused · files set read-only</text>
+  <rect x="60" y="176" width="280" height="34" rx="6" fill="#FFFFFF" stroke="#E2C98A"/>
+  <text x="74" y="198" class="b">Tenant settings</text>
+  <text x="326" y="198" class="mono" text-anchor="end">sha256 3f9a…c1</text>
+  <rect x="60" y="218" width="280" height="34" rx="6" fill="#FFFFFF" stroke="#E2C98A"/>
+  <text x="74" y="240" class="b">MFA coverage</text>
+  <text x="326" y="240" class="mono" text-anchor="end">sha256 81d0…7e</text>
+  <rect x="60" y="260" width="280" height="34" rx="6" fill="#FFFFFF" stroke="#E2C98A"/>
+  <text x="74" y="282" class="b">Admin accounts</text>
+  <text x="326" y="282" class="mono" text-anchor="end">sha256 c47b…02</text>
+  <rect x="60" y="302" width="280" height="34" rx="6" fill="#FFFFFF" stroke="#E2C98A"/>
+  <text x="74" y="324" class="b">… every other file</text>
+  <text x="326" y="324" class="mono" text-anchor="end">sha256 …</text>
+
+  <line x1="360" y1="240" x2="436" y2="240" stroke="#374151" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="398" y="216" class="lbl" text-anchor="middle">SHA-256</text>
+  <text x="398" y="231" class="lbl" text-anchor="middle">of each file</text>
+
+  <!-- Manifest -->
+  <rect x="440" y="110" width="320" height="260" rx="12" fill="#EEF3FF" stroke="#3B5BA9" stroke-width="1.5"/>
+  <text x="460" y="140" class="monoh">manifest.json</text>
+  <text x="460" y="174" class="b">• run status, collectors that failed</text>
+  <text x="460" y="198" class="b">• verified account, tenant and roles</text>
+  <text x="460" y="222" class="b">• module versions, engine commit</text>
+  <text x="460" y="246" class="b">• the scope of the assessment</text>
+  <text x="460" y="270" class="b">• path, size and SHA-256 of every file</text>
+  <text x="460" y="344" class="note">written when the run ends</text>
+
+  <line x1="760" y1="240" x2="836" y2="240" stroke="#374151" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="798" y="216" class="lbl" text-anchor="middle">SHA-256</text>
+  <text x="798" y="231" class="lbl" text-anchor="middle">of the manifest</text>
+
+  <!-- Ledger -->
+  <rect x="840" y="110" width="320" height="260" rx="12" fill="#EEF7F1" stroke="#2F7D4F" stroke-width="1.5"/>
+  <text x="860" y="140" class="monoh">ledger.jsonl</text>
+  <text x="860" y="160" class="note">append-only, outside the run folders</text>
+  <rect x="860" y="178" width="280" height="30" rx="6" fill="#FFFFFF" stroke="#A7D3B5"/>
+  <text x="872" y="198" class="mono">run-20261129T140000Z  adcc5436…</text>
+  <rect x="860" y="216" width="280" height="30" rx="6" fill="#FFFFFF" stroke="#A7D3B5"/>
+  <text x="872" y="236" class="mono">run-20261220T100000Z  ec64650b…</text>
+  <rect x="860" y="254" width="280" height="30" rx="6" fill="#FFFFFF" stroke="#A7D3B5"/>
+  <text x="872" y="274" class="mono">…</text>
+  <text x="860" y="318" class="b">One line for each sealed run.</text>
+  <text x="860" y="338" class="b">It outlives deleted evidence.</text>
+
+  <!-- Checked before every use -->
+  <path d="M210,370 V396 M600,370 V396 M990,370 V396 M210,396 H990" fill="none" stroke="#0B6B52" stroke-width="1.8"/>
+  <text x="405" y="389" class="band" text-anchor="middle">Checked before every use</text>
+  <line x1="210" y1="396" x2="210" y2="437" stroke="#0B6B52" stroke-width="1.8" marker-end="url(#arrGreen)"/>
+  <line x1="600" y1="396" x2="600" y2="437" stroke="#0B6B52" stroke-width="1.8" marker-end="url(#arrGreen)"/>
+  <line x1="990" y1="396" x2="990" y2="437" stroke="#0B6B52" stroke-width="1.8" marker-end="url(#arrGreen)"/>
+
+  <rect x="40" y="440" width="340" height="110" rx="12" fill="#FFFFFF" stroke="#0B6B52" stroke-width="1.5"/>
+  <text x="60" y="468" class="h">Rating</text>
+  <text x="60" y="494" class="b">Recomputes every file's hash and</text>
+  <text x="60" y="513" class="b">checks it against the manifest and</text>
+  <text x="60" y="532" class="b">the ledger. Refuses on any difference.</text>
+
+  <rect x="430" y="440" width="340" height="110" rx="12" fill="#FFFFFF" stroke="#0B6B52" stroke-width="1.5"/>
+  <text x="450" y="468" class="h">Reports</text>
+  <text x="450" y="494" class="b">Checks the run again, and refuses</text>
+  <text x="450" y="513" class="b">results that weren't made from this</text>
+  <text x="450" y="532" class="b">evidence with the current rules.</text>
+
+  <rect x="820" y="440" width="340" height="110" rx="12" fill="#FFFFFF" stroke="#0B6B52" stroke-width="1.5"/>
+  <text x="840" y="468" class="h">Sign-off</text>
+  <text x="840" y="494" class="b">Checks both assessments' summaries</text>
+  <text x="840" y="513" class="b">against the ledger, so it still works</text>
+  <text x="840" y="532" class="b">after old evidence is deleted.</text>
+
+  <text x="40" y="592" class="note">Anything that doesn't match stops the work: nothing is rated, reported or signed off from evidence that can't be verified.</text>
+</svg>

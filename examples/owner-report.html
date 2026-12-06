@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Microsoft 365 security review for Contoso Example Ltd, 29 November 2026</title>
+<style>
+/*
+  Shared styles for the reports (decisions 0002 and 0016). One self-contained
+  HTML file: no web fonts, images or scripts are loaded from anywhere.
+
+  The look follows the assessor's brand: a dark cover in deep green-black
+  with jade, spirit-cyan and gold accents and a four-colour divider, then
+  light pages that read and print cleanly. Display type is Cinzel and
+  text is Crimson Pro when they're installed on the machine that opens or
+  prints the report; otherwise the stacks fall back to Palatino and Georgia.
+
+  Every status also has a text label: colour is never the only signal
+  (report spec 3.6). Each --*-fg colour has at least 4.5:1 contrast with its
+  --*-bg, and tests/engine/ReportBuilder.Tests.ps1 checks every pair.
+  --accent comes from config/branding.json, set after this file.
+*/
+:root {
+  --accent: #0B6B52;
+  --text: #12201A;
+  --muted: #4A5D55;
+  --bg: #FFFFFF;
+  --panel: #EEF4F1;
+  --rule: #D3DED8;
+  --void: #0A1410;
+  --jade: #1FC99A;
+  --jade-light: #8EEFD8;
+  --spirit: #5AF0D8;
+  --gold: #E8B84B;
+  --earth: #8A6040;
+  --fire: #D4562A;
+  --cover-fg: #E8F0EC; --cover-bg: #0A1410;
+  --coversub-fg: #9DBFB0; --coversub-bg: #0A1410;
+  --coverlabel-fg: #5AF0D8; --coverlabel-bg: #0A1410;
+  --critical-fg: #7A1F0B; --critical-bg: #FCE8E1; --critical-border: #D4562A;
+  --high-fg: #6B4700; --high-bg: #FDF1D3; --high-border: #E8B84B;
+  --medium-fg: #5A3D22; --medium-bg: #F3E9DE; --medium-border: #8A6040;
+  --low-fg: #0B5A45; --low-bg: #DDF5EC; --low-border: #1FC99A;
+  --unknown-fg: #3D4C57; --unknown-bg: #E6ECF0; --unknown-border: #7D93A3;
+  --ready-fg: #0B5A45; --ready-bg: #DDF5EC; --ready-border: #1FC99A;
+  --display: "Cinzel", "Perpetua Titling MT", "Trajan Pro", "Palatino Linotype", Palatino, Georgia, serif;
+  --serif: "Crimson Pro", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body { background: var(--bg); }
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+/* Cover: the brand's dark hero */
+.cover {
+  position: relative;
+  overflow: hidden;
+  color: var(--cover-fg);
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(31, 201, 154, 0.18), transparent 55%),
+    radial-gradient(ellipse at 95% 100%, rgba(232, 184, 75, 0.13), transparent 50%),
+    var(--cover-bg);
+  border-bottom: 1px solid rgba(90, 240, 216, 0.28);
+}
+.cover-inner { position: relative; max-width: 880px; margin: 0 auto; padding: 52px 28px 40px; }
+.cover .logo { display: block; max-height: 64px; max-width: 240px; margin-bottom: 18px; }
+.cover a { color: var(--spirit); }
+.brand {
+  margin: 0 0 34px; font-family: var(--display); font-weight: 700; font-size: 0.82rem;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--jade-light);
+}
+.eyebrow {
+  margin: 0 0 12px; font-family: var(--display); font-size: 0.72rem;
+  letter-spacing: 0.3em; text-transform: uppercase; color: var(--coverlabel-fg);
+}
+.cover h1 {
+  margin: 0 0 10px; font-family: var(--display); font-weight: 900; font-size: 2.7rem;
+  line-height: 1.08; letter-spacing: -0.01em; color: var(--cover-fg);
+  text-shadow: 0 0 44px rgba(90, 240, 216, 0.16);
+}
+.cover h1 span { color: var(--jade-light); }
+.client { margin: 0; font-size: 1.4rem; font-style: italic; color: var(--cover-fg); }
+.cover .facts { margin: 0 0 18px; }
+.cover .facts dt { color: var(--coversub-fg); }
+.cover .facts dd { color: var(--cover-fg); }
+.limitation { margin: 0; font-size: 0.95rem; color: var(--coversub-fg); }
+
+/* The four-colour divider */
+.divider { display: flex; align-items: center; gap: 8px; margin: 26px 0; }
+.divider .line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(90, 240, 216, 0.4), transparent); }
+.divider .pip { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+.pip.gold { background: var(--gold); }
+.pip.jade { background: var(--jade); }
+.pip.earth { background: var(--earth); }
+.pip.fire { background: var(--fire); }
+
+/* Pages */
+.page { max-width: 880px; margin: 0 auto; padding: 0 28px 56px; }
+section { margin-top: 60px; }
+.section-label {
+  margin: 0 0 2px; font-family: var(--display); font-weight: 700; font-size: 0.78rem;
+  letter-spacing: 0.3em; color: var(--accent);
+}
+h1, h2, h3, h4 { line-height: 1.25; }
+h2 {
+  position: relative; margin: 0 0 20px; padding-bottom: 10px;
+  font-family: var(--display); font-weight: 700; font-size: 1.8rem; color: var(--text);
+  border-bottom: 1px solid var(--rule);
+}
+h2::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 80px; height: 2px; background: var(--accent); }
+h3 { margin: 1.7em 0 0.5em; font-weight: 600; font-size: 1.32rem; }
+h4 { margin: 1.3em 0 0.4em; font-weight: 600; font-size: 1.12rem; }
+p, ul, ol, dl, table { margin: 0 0 1em; }
+ul, ol { padding-left: 1.4em; }
+li + li { margin-top: 0.3em; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.3em 1.4em; }
+.facts dt {
+  padding-top: 0.3em; font-family: var(--display); font-weight: 700; font-size: 0.72rem;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent);
+}
+.facts dd { margin: 0; }
+
+nav.contents { margin: 34px 0 0; padding: 16px 24px; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; }
+nav.contents h2 {
+  margin: 0 0 6px; padding: 0; border: 0; font-size: 0.78rem;
+  letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent);
+}
+nav.contents h2::after { display: none; }
+nav.contents ol { margin: 0; columns: 2; }
+
+.note { color: var(--muted); font-size: 0.95rem; }
+.panel { background: var(--panel); padding: 12px 16px; margin: 0 0 1em; }
+.callout {
+  margin: 0 0 1.2em; padding: 12px 20px; border: 1px solid var(--critical-border);
+  border-left-width: 5px; border-radius: 4px; background: var(--critical-bg); color: var(--critical-fg);
+}
+.callout h4 {
+  margin: 0.3em 0 0.4em; font-family: var(--display); font-weight: 700; font-size: 0.85rem;
+  letter-spacing: 0.14em; text-transform: uppercase;
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 0.97rem; }
+caption {
+  padding-bottom: 8px; text-align: left; font-family: var(--display); font-weight: 700;
+  font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent);
+}
+th, td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+thead th {
+  font-family: var(--display); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--accent); background: var(--panel);
+}
+tbody th { font-weight: 600; }
+td p, td ul { margin: 0 0 0.3em; }
+td > :last-child { margin-bottom: 0; }
+
+.badge {
+  display: inline-block; padding: 0.12em 0.6em; border: 1px solid; border-radius: 3px;
+  font-family: var(--display); font-weight: 700; font-size: 0.72rem; line-height: 1.5;
+  letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; vertical-align: 0.15em;
+}
+.badge.critical, .badge.not-ready { color: var(--critical-fg); background: var(--critical-bg); border-color: var(--critical-border); }
+.badge.high, .badge.needs-device-evidence { color: var(--high-fg); background: var(--high-bg); border-color: var(--high-border); }
+.badge.medium { color: var(--medium-fg); background: var(--medium-bg); border-color: var(--medium-border); }
+.badge.low { color: var(--low-fg); background: var(--low-bg); border-color: var(--low-border); }
+.badge.unknown { color: var(--unknown-fg); background: var(--unknown-bg); border-color: var(--unknown-border); }
+.badge.ready, .badge.ready-with-points, .badge.pass { color: var(--ready-fg); background: var(--ready-bg); border-color: var(--ready-border); }
+
+.counts { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.counts li {
+  margin: 0; padding: 14px 8px 12px; text-align: center; background: var(--bg);
+  border: 1px solid var(--rule); border-top: 4px solid; border-radius: 4px;
+  font-family: var(--display); font-weight: 700; font-size: 0.72rem;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+}
+.counts .n { display: block; margin-bottom: 4px; font-size: 2.2rem; font-weight: 900; line-height: 1.1; letter-spacing: 0; }
+.counts .critical { border-top-color: var(--critical-border); }
+.counts .critical .n { color: var(--critical-fg); }
+.counts .high { border-top-color: var(--high-border); }
+.counts .high .n { color: var(--high-fg); }
+.counts .medium { border-top-color: var(--medium-border); }
+.counts .medium .n { color: var(--medium-fg); }
+.counts .low { border-top-color: var(--low-border); }
+.counts .low .n { color: var(--low-fg); }
+.counts .unknown { border-top-color: var(--unknown-border); }
+.counts .unknown .n { color: var(--unknown-fg); }
+
+.fix {
+  margin: 0 0 18px; padding: 4px 22px 12px; background: var(--bg);
+  border: 1px solid var(--rule); border-left: 5px solid var(--accent); border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(10, 20, 16, 0.07);
+}
+.fix.critical { border-left-color: var(--critical-border); }
+.fix.high { border-left-color: var(--high-border); }
+.fix.medium { border-left-color: var(--medium-border); }
+.fix.low { border-left-color: var(--low-border); }
+.fix.unknown { border-left-color: var(--unknown-border); }
+.fix h3, .fix h4 { margin-top: 0.9em; }
+.fix .coverage { font-weight: 600; }
+.fix dl {
+  display: grid; grid-template-columns: max-content 1fr; gap: 0.35em 1.2em;
+  margin-top: 0.8em; padding-top: 0.9em; border-top: 1px dashed var(--rule);
+}
+.fix dt {
+  padding-top: 0.3em; font-family: var(--display); font-weight: 700; font-size: 0.72rem;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent);
+}
+.fix dd { margin: 0; }
+.fix dd ul { margin: 0; }
+
+/* Implementation pack */
+.rule-id {
+  margin-left: 0.4em; font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-size: 0.78rem; font-weight: 400; color: var(--muted); white-space: nowrap;
+}
+.checklist { list-style: none; padding-left: 0; }
+.checklist li { position: relative; padding-left: 1.9em; }
+.checklist li::before {
+  content: ""; position: absolute; left: 0; top: 0.3em; width: 1em; height: 1em;
+  border: 1.5px solid var(--accent); border-radius: 2px;
+}
+h5 {
+  margin: 1.1em 0 0.4em; font-family: var(--display); font-weight: 700; font-size: 0.8rem;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+}
+.message { margin: 0 0 0.6em; padding: 12px 18px; background: var(--panel); border-left: 4px solid var(--accent); font-style: italic; }
+.found { margin-bottom: 0.6em; }
+.steps li { padding-left: 0.2em; }
+
+footer { margin-top: 60px; padding-top: 28px; border-top: 1px solid var(--rule); text-align: center; color: var(--muted); font-size: 0.92rem; }
+footer .orb {
+  display: block; width: 26px; height: 26px; margin: 0 auto 10px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--jade-light), var(--jade), #011F14);
+  box-shadow: 0 0 14px rgba(31, 201, 154, 0.35);
+}
+footer .footer-brand {
+  margin: 0 0 6px; font-family: var(--display); font-weight: 700; font-size: 0.85rem;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+}
+
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .cover-inner { padding: 40px 16px 32px; }
+  .cover h1 { font-size: 1.9rem; }
+  .page { padding: 0 16px 40px; }
+  .counts { grid-template-columns: repeat(2, 1fr); }
+  .facts, .fix dl { grid-template-columns: 1fr; }
+  .facts dd, .fix dd { margin-bottom: 0.4em; }
+  nav.contents ol { columns: 1; }
+}
+
+@page { size: A4; margin: 16mm 15mm; }
+@media print {
+  body { font-size: 11pt; }
+  .cover { border-radius: 6px; border: 0; }
+  .cover-inner { max-width: none; padding: 30px 30px 24px; }
+  .page { max-width: none; padding: 0; }
+  nav.contents { display: none; }
+  section { margin-top: 30px; }
+  .new-page { break-before: page; }
+  .fix, .callout, .panel, tr, li, .counts { break-inside: avoid; }
+  h2, h3, h4, h5, .section-label, caption { break-after: avoid; }
+  .fix.item { break-inside: auto; }
+  .fix h3, .fix h4, .fix h5 { break-after: avoid; }
+  a { color: inherit; text-decoration: none; }
+  .fix { box-shadow: none; }
+  .cover, .badge, .counts li, .callout, .fix, thead th, .divider, footer .orb {
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+}
+
+:root { --accent: #0B6B52; }
+</style>
+</head>
+<body>
+<div role="note" style="margin:0;padding:10px 16px;background:#FFF4D6;color:#3D2E00;border-bottom:1px solid #C9A94A;font:600 15px/1.5 Georgia,serif;text-align:center">Example owner report, built from synthetic data for a fictional company (Contoso Example Ltd). It contains no real client data.</div>
+
+<header class="cover">
+<div class="cover-inner">
+
+<p class="brand">Your business name</p>
+<p class="eyebrow">Read-only assessment</p>
+<h1>Microsoft 365 <span>security review</span></h1>
+<p class="client">Contoso Example Ltd</p>
+<div class="divider" aria-hidden="true"><span class="line"></span><span class="pip gold"></span><span class="pip jade"></span><span class="pip earth"></span><span class="pip fire"></span><span class="line"></span></div>
+<dl class="facts">
+<dt>Assessed on</dt><dd>29 November 2026</dd>
+<dt>Microsoft 365 domain</dt><dd>contoso.example</dd>
+<dt>Prepared by</dt><dd>Your business name</dd>
+</dl>
+<p class="limitation">A read-only snapshot of Microsoft 365 settings on 29 November 2026. Not a guarantee against breach. See <a href="#what-was-checked">What was checked</a>.</p>
+</div>
+</header>
+
+<div class="page">
+
+<nav class="contents" aria-labelledby="contents-h">
+<h2 id="contents-h">Contents</h2>
+<ol>
+<li><a href="#summary">Summary</a></li>
+<li><a href="#top-fixes">Top fixes</a></li>
+<li><a href="#licences">Your licences</a></li>
+<li><a href="#everything-else">Everything else</a></li>
+<li><a href="#devices">Check on your devices</a></li>
+<li><a href="#what-was-checked">What was checked</a></li>
+<li><a href="#next">What happens next</a></li>
+<li><a href="#key">Key</a></li>
+</ol>
+</nav>
+
+<main>
+
+<section id="summary" aria-labelledby="summary-h">
+<p class="section-label" aria-hidden="true">01</p>
+<h2 id="summary-h">Summary</h2>
+<p>Of the checks that Cyber Essentials treats as an automatic fail, 1 doesn&#39;t pass yet: “Every user has MFA set up”. We found 1 critical and 2 high-priority issues to fix first, and 3 lower-priority ones to fix after that. We couldn&#39;t check 5 settings from Microsoft 365, including 2 that could be serious, so they need checking another way. Of the 18 checks, 7 passed.</p>
+
+<h3>Cyber Essentials readiness</h3>
+<p>How ready your Microsoft 365 settings look for Cyber Essentials, checked against Cyber Essentials Requirements for IT Infrastructure v3.3 (NCSC, April 2026), Danzell question set. This isn&#39;t a Cyber Essentials assessment or certificate: only IASME certification bodies can certify. Cyber Essentials also covers your computers, phones and network, which Microsoft 365 can only partly show.</p><div class="callout"><h4>Would automatically fail Cyber Essentials</h4><p>Fix these before you apply:</p><ul><li>Every user has MFA set up (User access control)</li></ul></div><table><caption>Readiness by theme</caption><thead><tr><th scope="col">Theme</th><th scope="col">Status</th><th scope="col">Why</th></tr></thead><tbody><tr><th scope="row">Firewalls</th><td><span class="badge needs-device-evidence">Needs device evidence</span></td><td><p>Check your devices against the device checklist, later in this report.</p></td></tr><tr><th scope="row">Secure configuration</th><td><span class="badge not-ready">Not ready</span></td><td><p>To fix:</p><ul><li>Staff can&#39;t give unvetted apps access to company data</li><li>Guest access and guest invitations are restricted</li></ul></td></tr><tr><th scope="row">Security update management</th><td><span class="badge needs-device-evidence">Needs device evidence</span></td><td><p>Check your devices against the device checklist, later in this report.</p></td></tr><tr><th scope="row">User access control</th><td><span class="badge not-ready">Not ready</span></td><td><p>To fix:</p><ul><li>Admin accounts are cloud-only, not synced from on-premises</li><li>Admin accounts are kept separate from everyday accounts</li><li>Two emergency (break-glass) accounts are set up correctly</li><li>Every user has MFA set up</li></ul></td></tr><tr><th scope="row">Malware protection</th><td><span class="badge needs-device-evidence">Needs device evidence</span></td><td><p>Check your devices against the device checklist, later in this report.</p><p>Couldn&#39;t check:</p><ul><li>Antivirus real-time protection is set by policy on managed devices</li></ul></td></tr></tbody></table><p>What to check on your computers, phones and routers is listed under <a href="#devices">Check on your devices</a>.</p>
+
+<h3>What we found</h3>
+<ul class="counts"><li class="critical"><span class="n">1</span> Critical</li><li class="high"><span class="n">2</span> High</li><li class="medium"><span class="n">2</span> Medium</li><li class="low"><span class="n">1</span> Low</li><li class="unknown"><span class="n">5</span> Unknown</li></ul>
+
+<h3>Microsoft Secure Score</h3>
+<p><strong>38.5 of 92 points (42%)</strong>, as Microsoft recorded it on 29 November 2026.</p><p>Organisations of a similar size (1 to 100 users) average 41.7 points.</p><p>Microsoft&#39;s maximum includes actions your licence doesn&#39;t cover. On Business Standard, 25 of the 92 points are out of reach: 17 need Business Premium, and 8 need licences beyond it. The most you can reach on your current licence is 67 points (73%).</p><p>If the top fixes earn their Secure Score points, it could rise by up to 3 points, to 41.5 (45%).</p><p class="note">Secure Score is Microsoft&#39;s own measure, shown alongside our findings, not instead of them. Microsoft says it isn&#39;t a measure of how likely a breach is. Its points are capped at 10 for each action and are mostly all-or-nothing, so they don&#39;t follow risk. It updates daily, and some changes take a week or more to count. Microsoft doesn&#39;t always credit a fix made another way, such as through Security Defaults, so the rise may be smaller. Our checks, not Secure Score, prove that a fix worked.</p>
+
+<h3>Licences</h3>
+<p>You may be paying for licences you don&#39;t need: 7 licences you pay for aren&#39;t assigned to anyone, 1 account that&#39;s blocked from signing in still has a paid licence and 1 person has a licence that another of their licences already includes. See <a href="#licences">Your licences</a>.</p>
+</section>
+
+<section id="top-fixes" class="new-page" aria-labelledby="top-fixes-h">
+<p class="section-label" aria-hidden="true">02</p>
+<h2 id="top-fixes-h">Top fixes</h2>
+<p>These are the critical and high-priority fixes, in the order to do them. Each one lists the work that has to come first, so you can agree the whole job before it starts.</p>
+<article class="fix critical" id="fix-UAC-MFA-REGISTERED"><h3><span class="badge critical">Critical</span> Every user has MFA set up</h3><p class="coverage">Staff accounts without MFA set up: 1 of 3</p><p>Some staff accounts don&#39;t have a second sign-in method, such as Microsoft Authenticator, set up yet. Until they do, MFA can&#39;t protect them, and under Cyber Essentials one account without MFA is enough to fail.</p><dl><dt>What could happen</dt><dd>The accounts without MFA are the ones an attacker can take over with just a password.</dd><dt>Effort</dt><dd>Small: over an hour, up to half a day</dd><dt>Effect on staff</dt><dd>Low impact. Each person without MFA spends about five minutes setting up Microsoft Authenticator on their phone.</dd></dl></article>
+<article class="fix high" id="fix-UAC-ADMIN-SEPARATE"><h3><span class="badge high">High</span> Admin accounts are kept separate from everyday accounts</h3><p class="coverage">Admin accounts with a mailbox licence: 1 of 3</p><p>Some admin accounts have mailbox licences, which suggests they&#39;re also used for everyday email and browsing. One malicious link or attachment opened while signed in as an admin can then do admin-level damage, and Cyber Essentials requires separate accounts for admin work.</p><dl><dt>What could happen</dt><dd>A phishing email opened by an admin gives the attacker control of your whole Microsoft 365, not just one mailbox.</dd><dt>Effort</dt><dd>Small: over an hour, up to half a day</dd><dt>Effect on staff</dt><dd>Low impact. Each admin uses a second account, with no mailbox, for admin work only.</dd></dl></article>
+<article class="fix high" id="fix-UAC-BREAKGLASS"><h3><span class="badge high">High</span> Two emergency (break-glass) accounts are set up correctly</h3><p class="coverage">Break-glass accounts not set up correctly: 1 of 2</p><p>You don&#39;t have two emergency (break-glass) accounts set up the way Microsoft recommends. If your normal admins are locked out, for example by an MFA problem, a wrong setting or someone leaving, you could lose control of your Microsoft 365 with no way back in.</p><dl><dt>What could happen</dt><dd>Being locked out of your own Microsoft 365 during an incident, with recovery depending on Microsoft support.</dd><dt>Effort</dt><dd>Small: over an hour, up to half a day</dd><dt>Effect on staff</dt><dd>No change for staff.</dd></dl></article>
+<h3>Couldn&#39;t confirm: needs checking</h3><p>We couldn&#39;t check these from Microsoft 365. Each one could be serious, so please check it another way. They&#39;re listed here so that nothing unchecked is mistaken for fine.</p><article class="fix unknown" id="check-MAL-DEVICE-ANTIVIRUS"><h4><span class="badge unknown">Unknown</span> Antivirus real-time protection is set by policy on managed devices</h4><p>Unknown on this licence. If it isn&#39;t in place, it&#39;s a High-priority fix.</p><p><strong>How to check:</strong> On each computer, check Microsoft Defender Antivirus (or another anti-malware product) is on, with real-time protection, and updates itself automatically.</p></article><article class="fix unknown" id="check-UAC-PARTNER-ACCESS"><h4><span class="badge unknown">Unknown</span> Only current partners have admin access, with only the roles they need</h4><p>Microsoft doesn&#39;t make this visible to assessment tools. If it isn&#39;t in place, it&#39;s a High-priority fix.</p><p><strong>How to check:</strong> In the Microsoft 365 admin centre, open Settings &gt; Partner relationships: remove any partner you no longer work with, and check the rest hold only the roles they need (Global Administrator gives full control).</p></article>
+</section>
+
+<section id="licences" class="new-page" aria-labelledby="licences-h">
+<p class="section-label" aria-hidden="true">03</p>
+<h2 id="licences-h">Your licences</h2>
+<p>What you pay for, and where you may be paying for more than you need. This section gives counts only: the implementation pack names the accounts.</p><table><caption>Licences you pay for</caption><thead><tr><th scope="col">Licence</th><th scope="col">Bought</th><th scope="col">Assigned</th><th scope="col">Not assigned</th><th scope="col">Current term ends</th></tr></thead><tbody><tr><th scope="row">Exchange Online (Plan 1)</th><td>2</td><td>1</td><td>1</td><td>31 March 2027</td></tr><tr><th scope="row">Microsoft 365 Business Standard</th><td>10</td><td>4</td><td>6</td><td>31 March 2027</td></tr></tbody></table><h3>Where you could save</h3><ul><li>7 licences you pay for aren&#39;t assigned to anyone: 1 Exchange Online (Plan 1) and 6 Microsoft 365 Business Standard.</li><li>1 account is blocked from signing in but still has a paid licence. It&#39;s usually someone who&#39;s left, or a shared mailbox. A shared mailbox only needs a licence if it holds over 50 GB, needs a larger archive, or is on hold.</li><li>1 person has a licence that another of their licences already includes: 1 Exchange Online (Plan 1).</li></ul><p>Read the implementation pack&#39;s notes before you remove anything. When a licence is removed, Microsoft keeps that person&#39;s email for 30 days and then deletes it, so a leaver&#39;s mailbox may need to become a shared mailbox first. You can usually only reduce the number of licences you buy for a short time after you buy or renew them, so check when yours renew. If you buy through an IT provider or reseller, ask them to make the change.</p><p class="note">Accounts that aren&#39;t blocked but that nobody uses aren&#39;t counted here.</p>
+
+</section>
+
+<section id="everything-else" class="new-page" aria-labelledby="everything-else-h">
+<p class="section-label" aria-hidden="true">04</p>
+<h2 id="everything-else-h">Everything else</h2>
+<h3>Medium and low priority</h3><table><thead><tr><th scope="col">Fix</th><th scope="col">Priority</th><th scope="col">Effort</th><th scope="col">What it means</th></tr></thead><tbody><tr><th scope="row">Staff can&#39;t give unvetted apps access to company data</th><td><span class="badge medium">Medium</span></td><td>Quick</td><td>You&#39;re using Microsoft&#39;s managed setting for app approvals. It stops staff giving apps access to files, mail, calendars, chats and contacts, but still lets them approve any app for other permissions, and Microsoft can change what it allows over time.</td></tr><tr><th scope="row">Admin accounts are cloud-only, not synced from on-premises</th><td><span class="badge medium">Medium</span></td><td>Small</td><td>Some admin accounts are copies of accounts on your on-premises server, so whoever controls that server also controls those Microsoft 365 admin accounts. A break-in on the server becomes a break-in on Microsoft 365. Admin accounts synced from on-premises: 1 of 3</td></tr><tr><th scope="row">Guest access and guest invitations are restricted</th><td><span class="badge low">Low</span></td><td>Quick</td><td>Your guest settings are more open than they need to be: either anyone in your organisation, even existing guests, can invite outsiders in, or guests can see as much of your directory as staff can.</td></tr></tbody></table><h3>Other things we couldn&#39;t check</h3><table><thead><tr><th scope="col">Setting</th><th scope="col">Why not</th><th scope="col">How to check</th></tr></thead><tbody><tr><th scope="row">The unified audit log is on</th><td>Couldn&#39;t be checked with the read-only access used</td><td>In the Microsoft Purview portal, open Audit. If there&#39;s a banner offering to start recording user and admin activity, auditing is off; if there&#39;s no banner and you can search, it&#39;s on.</td></tr><tr><th scope="row">No enabled accounts left unused for 90 days</th><td>Unknown on this licence</td><td>In the Microsoft 365 admin centre, review Active users for accounts that are no longer needed, such as leavers, and block or delete them.</td></tr><tr><th scope="row">Passwords aren&#39;t forced to expire</th><td>Couldn&#39;t be checked with the read-only access used</td><td>In the Microsoft 365 admin centre, open Settings &gt; Org Settings &gt; Security and Privacy &gt; Password expiration policy and check passwords are set never to expire.</td></tr></tbody></table>
+</section>
+
+<section id="devices" class="new-page" aria-labelledby="devices-h">
+<p class="section-label" aria-hidden="true">05</p>
+<h2 id="devices-h">Check on your devices</h2>
+<p>Microsoft 365 can&#39;t show these, so please check them on each computer, phone and router you use for work. Cyber Essentials asks about all of them.</p><h3>Firewalls</h3><ul class="checklist"><li>Every device is protected by a firewall, such as your office router&#39;s.</li><li>Laptops and other devices used on networks you don&#39;t control, such as home or public Wi-Fi, have their own firewall turned on. Use the one built into Windows or macOS.</li><li>Your router or firewall has a strong, unique admin password, not the one it came with, or remote admin access turned off.</li><li>Its settings page can&#39;t be reached from the internet, unless there&#39;s a documented business need and it&#39;s protected by MFA, or by a list of trusted IP addresses together with a well-managed password.</li><li>It blocks incoming connections from the internet by default. Anything it lets in has been approved and written down by someone with the authority to, with the business reason, and is removed when it&#39;s no longer needed.</li></ul><h3>Secure configuration</h3><ul class="checklist"><li>Accounts nobody uses, such as guest accounts and spare admin accounts, are removed or turned off on every device.</li><li>Default or easily guessed passwords on devices and software have been changed.</li><li>Software and services nobody uses are removed or turned off.</li><li>Auto-run is off, so nothing runs by itself, from a USB stick or a download, without someone choosing to open it.</li><li>Every device needs a fingerprint, face, password or PIN to unlock. It locks after no more than 10 wrong guesses, or makes you wait longer after each one, allowing no more than 10 guesses in 5 minutes. Where a device can&#39;t be set up that way, its maker&#39;s default is fine.</li><li>A password or PIN used only to unlock a device has at least 6 characters. If the same password also signs in to other things, such as a Microsoft 365 account used to sign in to Windows, it must meet Cyber Essentials&#39; full password rules.</li></ul><h3>Security update management</h3><ul class="checklist"><li>All software on your devices, including the firmware of your router and firewall, is licensed and still supported by its maker.</li><li>Anything no longer supported, such as an old version of Windows, is removed, or kept on a part of the network with no internet access at all.</li><li>Automatic updates are turned on wherever possible.</li><li>Security updates are installed within 14 days of release when the maker rates them critical or high risk, when they fix a vulnerability with a CVSS v3 score of 7 or more, or when the maker doesn&#39;t say how serious they are. An update that fixes several issues counts if any of them is critical or high risk.</li></ul><h3>Malware protection</h3><ul class="checklist"><li>Every Windows or Mac computer and server has anti-malware software that&#39;s turned on and kept up to date as its maker recommends. Microsoft Defender, built into Windows, counts.</li><li>That software stops malware and malicious code from running, and blocks connections to harmful websites.</li><li>Any device without anti-malware software, such as a phone or tablet, uses application allow listing instead: only apps you&#39;ve approved, and that are signed by their maker, can run; staff can&#39;t install unsigned apps; and you keep the list of approved apps up to date.</li></ul>
+</section>
+
+<section id="what-was-checked" class="new-page" aria-labelledby="what-was-checked-h">
+<p class="section-label" aria-hidden="true">06</p>
+<h2 id="what-was-checked-h">What was checked</h2>
+<dl class="facts"><dt>Assessed on</dt><dd>29 November 2026</dd><dt>Access used</dt><dd>A read-only Global Reader account. Nothing in your Microsoft 365 was changed.</dd><dt>Licences found</dt><dd>Exchange Online (Plan 1) and Microsoft 365 Business Standard. Free licences aren&#39;t listed.</dd><dt>Checks run</dt><dd>18</dd><dt>Data collection</dt><dd>13 of 18 collection steps finished. Checks that needed the others are marked Unknown, with the reason.</dd></dl><h3>Checks that passed</h3><ul><li>No guest account holds an admin role</li><li>Between two and four Global Administrators</li><li>Old sign-in methods that skip MFA are blocked</li><li>MFA is required for every admin account</li><li>MFA is required for everyone</li><li>Password guessing is blocked, by MFA or account lockout</li><li>Passwords meet a minimum length and are checked against a deny list</li></ul><h3>Evidence</h3><p class="note">Run ID run-20261129T140000Z. Evidence manifest SHA-256 adcc54364243f88a8df5b928385be85979df7b6287cef60f5b53d0d70c17d2e5. Rules version 0.13.0.</p>
+
+<h3>Limitations</h3>
+<p>This is a snapshot of Microsoft 365 settings on 29 November 2026, taken with read-only access. It doesn't test devices outside Intune, on-premises systems, third-party apps or staff behaviour, and it isn't a penetration test. Settings can change after the date shown. Findings depend on what Microsoft's systems reported at the time. It doesn't guarantee that a breach won't happen.</p>
+</section>
+
+<section id="next" aria-labelledby="next-h">
+<p class="section-label" aria-hidden="true">07</p>
+<h2 id="next-h">What happens next</h2>
+<p>There are two ways to make these changes:</p>
+<ul>
+<li><strong>Your business name makes them for you</strong>, as a paid service.</li>
+<li><strong>Your own IT team or IT provider makes them</strong>, using the implementation pack, which sets out each change step by step.</li>
+</ul>
+<p>Either way, a second assessment afterwards checks that each change worked, and gives you a record of what was fixed.</p>
+</section>
+
+<section id="key" aria-labelledby="key-h">
+<p class="section-label" aria-hidden="true">08</p>
+<h2 id="key-h">Key</h2>
+<table>
+<caption>What the priorities mean</caption>
+<thead><tr><th scope="col">Priority</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><th scope="row"><span class="badge critical">Critical</span></th><td>Could let an attacker take over an account or reach your data with little effort, or would automatically fail Cyber Essentials. Fix these first.</td></tr>
+<tr><th scope="row"><span class="badge high">High</span></th><td>A significant gap, or a Cyber Essentials requirement that isn't met.</td></tr>
+<tr><th scope="row"><span class="badge medium">Medium</span></th><td>Weakens your defences, but an attacker would need something else to go wrong as well.</td></tr>
+<tr><th scope="row"><span class="badge low">Low</span></th><td>Good practice and tidying up.</td></tr>
+<tr><th scope="row"><span class="badge unknown">Unknown</span></th><td>Couldn't be checked from Microsoft 365. It may be fine or it may not, so it needs checking another way.</td></tr>
+</tbody>
+</table>
+<table>
+<caption>How long fixes take, for someone who knows the Microsoft 365 admin centres</caption>
+<thead><tr><th scope="col">Effort</th><th scope="col">Typical time</th></tr></thead>
+<tbody>
+<tr><th scope="row">Quick</th><td>Up to an hour</td></tr>
+<tr><th scope="row">Small</th><td>Over an hour, up to half a day</td></tr>
+<tr><th scope="row">Medium</th><td>Over half a day, up to two days, usually including telling staff or a trial run</td></tr>
+<tr><th scope="row">Large</th><td>More than two days, or a project such as setting up device management</td></tr>
+</tbody>
+</table>
+</section>
+
+</main>
+
+<footer>
+<span class="orb" aria-hidden="true"></span>
+<p class="footer-brand">Your business name</p>
+<p>Prepared by Your business name for Contoso Example Ltd. Confidential. This report isn't a Cyber Essentials certificate or assessment: only IASME certification bodies can certify.</p>
+</footer>
+
+</div>
+</body>
+</html>
