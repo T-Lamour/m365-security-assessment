@@ -60,26 +60,21 @@ across 5 trust boundaries, each with its controls.
 
 ## Results on a test tenant
 
-Two assessments of the test tenant on 1 December 2026, before and after a
-fix, both rated with rules version 0.13.0:
+Two assessments of a Business Standard test tenant in December 2026, before
+and after the fixes, rated with the same rules:
 
-| | Before | After |
-| --- | --- | --- |
-| Critical | 1 | 0 |
-| High | 2 | 2 |
-| Medium | 2 | 2 |
-| Low | 1 | 1 |
-| Unknown | 4 | 4 |
-| Passed | 8 | 9 |
-| Cyber Essentials automatic fails | 1 | 0 |
+- **Licences:** 11 paid licences weren't assigned to anyone. Removing them
+  cuts the Microsoft 365 licence bill by half.
+- **Critical and high findings:** all 6 cleared.
+- **Cyber Essentials automatic fails:** from 2 to none.
+- **Microsoft Secure Score:** from 37% to 58%, close to the most Business
+  Standard can reach, with no extra licence spend.
 
-The critical finding was MFA not set up on every account, which Cyber
-Essentials treats as an automatic fail. After checking both runs' evidence
-against the ledger, the sign-off proved the fix: 1 fixed, 5 still open,
-4 still unknown and nothing regressed. The four unknowns are reported as
-gaps, not passes: two need Business Premium, one can't be read with
-read-only access, and Microsoft doesn't show partner access to any
-assessment tool. The owner report says how to check each one by hand.
+The sign-off proved every fix, after checking both runs' evidence against
+the ledger. Settings that the licence or read-only access couldn't show
+were reported as unknown, with how to check each one by hand, never as
+passes. The [example reports](examples/) follow the same figures, on
+synthetic data.
 
 ## What's next
 

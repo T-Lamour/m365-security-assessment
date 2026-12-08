@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+{%- assign home = false -%}
+{%- if page.url == "/" or page.url == "/index.html" -%}{%- assign home = true -%}{%- endif %}
+<html lang="{{ site.lang | default: 'en-GB' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if home %}{{ site.title | escape }}{% else %}{{ page.title | default: site.title | escape }}{% endif %} · {{ site.brand | escape }}</title>
+  <meta name="description" content="{{ site.description | escape }}">
+  <link rel="icon" href="{{ '/assets/emblem.png' | relative_url }}" type="image/png">
+  <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the content</a>
+
+  <header class="cover{% if home %} home{% endif %}">
+    <div class="bar">
+      <a class="brand" href="{{ '/' | relative_url }}"><img class="emblem" src="{{ '/assets/emblem.png' | relative_url }}" alt="">{{ site.brand | escape }}</a>
+      <nav aria-label="Pages">
+        {%- for item in site.nav %}
+        <a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title | escape }}</a>
+        {%- endfor %}
+      </nav>
+    </div>
+    <div class="cover-inner">
+      {%- if home %}
+      <img class="emblem big" src="{{ '/assets/emblem.png' | relative_url }}" alt="">
+      <p class="eyebrow">{{ site.tagline | escape }}</p>
+      <h1>{{ site.title | escape }}</h1>
+      <p class="lead">{{ site.description | escape }}</p>
+      <div class="divider" aria-hidden="true"></div>
+      <ul class="stats">
+        {%- for s in site.stats %}
+        <li><span class="n">{{ s.value | escape }}</span>{{ s.label | escape }}</li>
+        {%- endfor %}
+      </ul>
+      {%- else %}
+      <p class="eyebrow">{{ site.title | escape }}</p>
+      <h1>{{ page.title | default: site.title | escape }}</h1>
+      <div class="divider" aria-hidden="true"></div>
+      {%- endif %}
+    </div>
+  </header>
+
+  <main id="content" class="page">
+{{ content }}
+  </main>
+
+  <footer>
+    <img class="emblem" src="{{ '/assets/emblem.png' | relative_url }}" alt="">
+    <p class="footer-brand">{{ site.brand | escape }}</p>
+    <p>Designed and built by {{ site.author | escape }}, {{ site.role | escape }}.</p>
+    <p>The example reports use synthetic data for a fictional company.</p>
+    <p class="links">
+      {%- if site.github.repository_url %}
+      <a href="{{ site.github.repository_url }}">This project on GitHub</a>
+      {%- endif %}
+      {%- for r in site.related %}
+      <a href="{{ r.url }}">{{ r.title | escape }}</a>
+      {%- endfor %}
+    </p>
+  </footer>
+</body>
+</html>

@@ -1,17 +1,47 @@
-# Microsoft 365 security assessment for small businesses
+<p align="center" class="gh-only">
+  <img src="assets/banner.svg" width="100%" alt="The Bridge Between: Microsoft 365 Security Assessment. A read-only assessment for small UK businesses, mapped to NCSC Cyber Essentials v3.3. 12 threats modelled, 5 trust boundaries, 18 versioned rules and over 1,100 automated tests.">
+</p>
 
-**A security architecture and consulting portfolio project**
+<p align="center" class="gh-only">
+  <a href="case-study.md">Case study</a> |
+  <a href="architecture.md">Architecture</a> |
+  <a href="architecture.md#threat-model">Threat model</a> |
+  <a href="engagement.md">How an engagement runs</a> |
+  <a href="examples/">Example reports</a>
+</p>
+
+---
+
+## The message
+
+Small UK businesses on Microsoft 365 often need Cyber Essentials, but it's
+hard to tell from the admin centres whether they'd pass, or what to fix
+first. The open-source scanner this builds on is thorough, but it's written
+for engineers, and it can mark a check as passed when it couldn't read the
+setting.
 
 I designed and built a read-only assessment that checks a small business's
 Microsoft 365 against the NCSC's Cyber Essentials, explains the results to
 the owner, gives whoever makes the fixes exact steps, and proves afterwards
 which fixes worked.
 
+> It takes a business from **"we think we're secure"**
+> to **"here's what's wrong, what to fix first, and proof that it's fixed."**
+
 The code is private. This repo shows the architecture, the threat model, how
 an engagement runs, and example output built from synthetic data. I'm happy
 to walk through the code in an interview.
 
+---
+
+## Architecture
+
 ![System context and trust boundaries](diagrams/system-context.svg)
+
+One Global Reader account that the client creates, read-only requests, no
+app registrations, and a verified sign-in before anything is collected. The
+[architecture and threat model](architecture.md) covers the components, the
+pipeline, evidence integrity, and 12 threats across 5 trust boundaries.
 
 ## What it demonstrates
 
@@ -54,6 +84,25 @@ to walk through the code in an interview.
   the end, and data kept no longer than it's needed. See
   [how an engagement runs](engagement.md).
 
+---
+
+## Example reports
+
+Three reports for three audiences, built from synthetic data for a fictional
+company by the same rating and report code as a real assessment.
+
+| Report | For | What it shows |
+| --- | --- | --- |
+| [Owner report](examples/owner-report.html) | The business owner | The overall position, Cyber Essentials readiness and the top fixes in order. Counts and roles only. |
+| [Implementation pack](examples/implementation-pack.html) | Whoever makes the changes | Each fix with the accounts it affects, portal steps checked against Microsoft Learn, how to undo it and how to prove it worked. |
+| [Sign-off](examples/sign-off.html) | The business owner, after the work | What's fixed, what's still to do and what the client confirmed, with Secure Score before and after, comparing two assessments. |
+
+Each report is a single HTML file with no scripts. On the project's GitHub
+Pages site they open directly. On GitHub, download one and open it in a
+browser. There's more about them in [examples/](examples/).
+
+---
+
 ## Read more
 
 | Page | What's in it |
@@ -85,3 +134,12 @@ can be opened in a browser, printed, or inserted into PowerPoint or Word.
 | **Rules** | 18, stored as versioned JSON |
 | **Tests** | Over 1,100, on synthetic data only |
 | **Status** | Run end to end against a Business Standard test tenant. The Business Premium paths are built, but not yet run against a real tenant. |
+
+---
+
+## About
+
+Designed and built by **Tidjani Lamour**, Cyber Security Professional.
+
+Also from The Bridge Between: [an open-source SOC](https://github.com/T-Lamour/The-Bridge-Between)
+for businesses that can't afford a £15k/month MSSP.

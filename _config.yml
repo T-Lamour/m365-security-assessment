@@ -1,0 +1,41 @@
+# GitHub Pages settings for the showcase site. The page layout is in
+# _layouts/default.html and the styles in assets/site.css. The site loads
+# nothing from the internet.
+
+title: Microsoft 365 Security Assessment
+brand: The Bridge Between
+tagline: A security architecture and consulting portfolio project
+description: A read-only assessment for small UK businesses, mapped to NCSC Cyber Essentials v3.3.
+author: Tidjani Lamour
+role: Cyber Security Professional
+lang: en-GB
+
+# Each page's title comes from its first heading, which the cover shows.
+titles_from_headings:
+  strip_title: true
+
+nav:
+  - title: Case study
+    url: /case-study.html
+  - title: Architecture
+    url: /architecture.html
+  - title: Engagement
+    url: /engagement.html
+  - title: Example reports
+    url: /examples/
+
+# The key numbers on the home page's cover. Keep them in step with
+# assets/banner.svg and the "At a glance" table in README.md.
+stats:
+  - value: "12"
+    label: threats modelled
+  - value: "5"
+    label: trust boundaries
+  - value: "18"
+    label: versioned rules
+  - value: "1,100+"
+    label: automated tests
+
+related:
+  - title: The Bridge Between SOC
+    url: https://github.com/T-Lamour/The-Bridge-Between
